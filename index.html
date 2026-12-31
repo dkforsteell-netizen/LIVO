@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#02050c">
+  <title>LIVO | دخول آمن</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-mark">L</div>
+      <div><h1>LIVO</h1><p>مساحتك للبث والتواصل</p></div>
+      <span class="secure">● اتصال آمن</span>
+    </header>
+    <section id="authPanel" class="panel">
+      <div class="eyebrow">مرحباً بك في عالم LIVO</div>
+      <h2 id="formTitle">تسجيل الدخول</h2>
+      <p class="muted" id="formHint">ادخل إلى حسابك لمتابعة مجتمعك.</p>
+      <div class="tabs" role="tablist" aria-label="خيارات الحساب">
+        <button class="tab active" data-view="login" type="button">دخول</button>
+        <button class="tab" data-view="signup" type="button">حساب جديد</button>
+        <button class="tab" data-view="reset" type="button">استعادة</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label id="nameLabel" class="hidden" for="fullName">الاسم</label>
+        <input id="fullName" class="hidden" autocomplete="name" placeholder="اسمك">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <label id="passwordLabel" for="password">كلمة المرور</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button id="submitBtn" class="primary" type="submit">دخول إلى LIVO</button>
+      </form>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <p class="fine">بإنشاء حساب، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
+    </section>
+    <section id="confirmPanel" class="panel hidden">
+      <div class="icon-ring">✉</div>
+      <h2>تأكيد البريد الإلكتروني</h2>
+      <p class="muted">أرسلنا رسالة تأكيد إلى بريدك. افتح الرسالة واضغط رابط التأكيد، ثم ارجع إلى LIVO.</p>
+      <button id="checkConfirm" class="primary" type="button">تحقّق من حالة التأكيد</button>
+      <button id="backToLogin" class="ghost" type="button">العودة لتسجيل الدخول</button>
+      <div id="confirmNotice" class="notice" role="status"></div>
+    </section>
+    <section id="dashboard" class="panel hidden">
+      <div class="dashboard-head">
+        <div><div class="eyebrow">مساحة LIVO الخاصة</div><h2>أهلاً بك 👋</h2></div>
+        <div class="avatar">L</div>
+      </div>
+      <p class="muted">تم التحقق من جلسة الدخول. هذه منطقة محمية لا تظهر إلا للمستخدم المسجّل.</p>
+      <div class="account-card"><span>البريد الإلكتروني</span><strong id="userEmail"></strong></div>
+      <div class="account-card"><span>حالة الحساب</span><strong class="online">● متصل</strong></div>
+      <button id="logoutBtn" class="danger" type="button">تسجيل الخروج</button>
+    </section>
+    <footer>© LIVO · تجربة رقمية بهوية كروم وأزرق كهربائي</footer>
+  </main>
+</body>
+</html>
