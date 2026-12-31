@@ -50,7 +50,7 @@
       <main id="content" class="content-area">
         <section id="homePage" class="page active">
           <div class="page-heading"><div><span class="eyebrow">اكتشف لحظات جديدة</span><h1>لك الآن <span class="live-pulse"></span></h1></div><div class="feed-heading-actions"><button id="globalMuteToggle" class="outline-btn" type="button" aria-pressed="true">الصوت: مكتوم</button><button id="refreshVideos" class="outline-btn">تحديث ↻</button></div></div>
-          <div class="feed-tabs"><button class="selected">لك</button><button id="followingFeed">أتابعه</button></div>
+          <div class="feed-tabs"><button class="selected">لك</button><button id="followingFeed">أتابعه</button></div><section class="trending-panel"><div class="section-title"><h2>الترند · الأكثر تداولاً</h2><button id="refreshTrending" class="text-btn" type="button">تحديث</button></div><div id="trendingTags" class="trending-tags"><div class="loading-card">جارٍ تحميل الهاشتاغات…</div></div><div class="trending-columns"><div><h3>الفيديوهات الأكثر تفاعلاً</h3><div id="trendingVideos" class="trending-list"></div></div><div><h3>مبدعون نشطون</h3><div id="trendingCreators" class="trending-list"></div></div></div></section>
           <div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
         </section>
         <section id="livePage" class="page">
@@ -75,7 +75,7 @@
           <div id="chatPanel" class="chat-panel hidden"></div>
         </section>
         <section id="profilePage" class="page">
-          <div class="page-heading"><div><span class="eyebrow">مساحتك الشخصية</span><h1>حسابي</h1></div><button id="profileLogout" class="danger-btn">خروج</button></div>
+          <div class="page-heading"><div><span class="eyebrow">مساحتك الشخصية</span><h1>حسابي</h1></div><button id="profileLogout" class="danger-btn">خروج</button></div><div class="profile-action-row"><button id="editProfileBtn" class="outline-btn" type="button">✎ تعديل الملف الشخصي</button><button id="shareProfileBtn" class="outline-btn" type="button">↗ مشاركة رابط الحساب</button></div>
           <div class="profile-hero glass"><div id="profileAvatar" class="profile-avatar">L</div><div class="profile-copy"><h2 id="profileName">عضو LIVO</h2><p id="profileHandle">—</p><span class="online-pill">● متصل الآن</span></div></div>
           <div id="profileStats" class="profile-stats"></div><div class="profile-tabs"><button class="active" data-profile-tab="posts">منشوراتي</button><button data-profile-tab="likes">الإعجابات</button><button data-profile-tab="saved">المحفوظات</button></div><div id="profileGrid" class="profile-grid"><div class="empty-state">جارٍ تحميل محتواك…</div></div><div class="profile-details"><div><span>البريد الإلكتروني</span><b id="profileEmail">—</b></div><div><span>الدولة</span><b id="profileCountry">—</b></div><div><span>نبذة</span><b id="profileBio">أهلاً بك في LIVO</b></div></div>
           <div class="section-title"><h2>سجل المعاملات</h2></div><div id="profileTransactions" class="history-list"></div>
