@@ -23,14 +23,14 @@
 
 **Phase 1 boundaries:** starter templates currently store the selected preset on the video; they do not yet render transitions, overlays, or edits into the media. The starter sound entry represents the video's original embedded audio; no third-party music is bundled.
 
-## Phase 2 — LIVO Creator Studio
+## Phase 2 — LIVO Creator Studio (browser implementation added; device QA pending)
 
-- Trim start/end, playback speed (0.5x, 1x, 1.5x, 2x).
-- Multi-clip merge and photo slideshow using browser Canvas + MediaRecorder where supported.
-- Neon Cyan, Chrome, Midnight Blue, Warm, and B&W visual filters.
-- Text and sticker overlays, preview, export, and explicit file-size checks.
-- Clear progress feedback and graceful handling of browser/device codec limitations.
-- Keep exports at or below 50 MB for the existing Storage bucket; larger exports must be recompressed or rejected locally.
+- Implemented trim start/end for the first selected video, playback speed (0.5x, 1x, 1.5x, 2x), and sequential multi-video merge/photo slideshow.
+- Implemented Canvas + MediaRecorder rendering, live source preview and rendered-output preview where supported.
+- Implemented Neon Cyan, Chrome, Midnight Blue, Warm, and B&W filters plus text and emoji sticker overlays.
+- Added export progress and a hard 50 MB output guard before Storage upload.
+- Uses browser-supported MP4 or WebM codecs; source audio is routed through Web Audio where supported. Browser/device codec and audio behavior still require real-device QA.
+- Exported output remains subject to the existing 50 MB Supabase Storage limit; oversized output is rejected locally.
 
 ## Phase 3 — Audio library
 
