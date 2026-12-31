@@ -19,7 +19,7 @@
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
   <main class="app-shell">
     <section id="authView" class="auth-screen">
-      <header class="auth-brand"><span class="brand-symbol">L</span><div><b>LIVO</b><small>LIVE YOUR MOMENT</small></div><span class="secure-pill">● اتصال آمن</span></header>
+      <header class="auth-brand"><button type="button" id="guestAuthClose" class="guest-auth-close" aria-label="إغلاق والعودة للمشاهدة">×</button><span class="brand-symbol">L</span><div><b>LIVO</b><small>LIVE YOUR MOMENT</small></div><span class="secure-pill">● اتصال آمن</span></header>
       <div class="auth-card glass">
         <div class="eyebrow">مساحتك. صوتك. عالمك.</div><h1 id="authTitle">مرحباً بعودتك</h1>
         <p id="authSubtitle" class="muted">سجّل الدخول وتواصل مع مجتمعك.</p>
@@ -48,7 +48,7 @@
     <section id="mainApp" class="hidden">
       <header class="topbar">
         <a class="wordmark" href="#" aria-label="LIVO"><span class="brand-symbol small">L</span><b>LIVO</b></a>
-        <div class="topbar-actions"><button id="topWalletBtn" class="top-wallet-btn" type="button" aria-label="المحفظة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h14v14H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.5 8H18a2 2 0 0 1 2 2v2h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg><span id="topWalletBalance">—</span><small>◆</small></button><button id="topSearch" class="icon-btn" aria-label="بحث">⌕</button><button id="notificationsBtn" class="icon-btn" aria-label="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="notificationDot"></i></button><button id="topAvatar" class="mini-avatar">L</button></div>
+        <div class="topbar-actions"><button id="guestLoginButton" class="guest-login-btn hidden" type="button">دخول</button><button id="topWalletBtn" class="top-wallet-btn" type="button" aria-label="المحفظة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h14v14H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.5 8H18a2 2 0 0 1 2 2v2h-5a2 2 0 0 0 0 4h5"/><path d="M15 14h.01"/></svg><span id="topWalletBalance">—</span><small>◆</small></button><button id="topSearch" class="icon-btn" aria-label="بحث">⌕</button><button id="notificationsBtn" class="icon-btn" aria-label="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="notificationDot"></i></button><button id="topAvatar" class="mini-avatar">L</button></div>
       </header>
       <main id="content" class="content-area">
         <section id="homePage" class="page active">
