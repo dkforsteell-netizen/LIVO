@@ -89,3 +89,5 @@ body,#mainApp{font-size:13px;line-height:1.35}
 .livo-sheet-grabber{width:34px;height:3px;border-radius:5px;background:#91a6b2;margin:0 auto 10px}.livo-follow-list{display:grid;gap:5px;max-height:48dvh;overflow:auto}
 .livo-follow-row{display:flex;align-items:center;gap:8px;padding:6px 3px;border-bottom:1px solid #102a3c}.livo-follow-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0c2637;color:#00d8ff;font-size:12px}.livo-follow-avatar img{width:100%;height:100%;object-fit:cover}
 .livo-follow-name{flex:1;font-size:11px;color:#e1edf3}.livo-follow-name small{display:block;font-size:10px;color:#7e9aaa}.livo-follow-row time{font-size:10px;color:#7e9aaa}.livo-sheet-empty{font-size:11px;text-align:center;padding:18px;color:#9cb3c0}.livo-sheet-close{width:100%;margin-top:10px}
+
+.livo-sheet-base{min-height:1px}
