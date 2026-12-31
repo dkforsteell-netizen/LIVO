@@ -46,10 +46,12 @@
           <div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
         </section>
         <section id="livePage" class="page">
-          <div class="page-heading"><div><span class="eyebrow">كن جزءاً من اللحظة</span><h1>البث المباشر</h1></div><span class="live-tag">● LIVE</span></div>
-          <div class="live-intro glass"><div class="live-orbit">◉</div><div><b>اللحظة تجمعنا</b><p>اكتشف الغرف النشطة وانضم إلى مجتمع LIVO.</p></div></div>
-          <form id="startLiveForm" class="upload-panel live-create"><label>عنوان البث<input id="liveTitle" maxlength="100" placeholder="عنوان غرفتك المباشرة" required></label><button id="startLiveButton" class="btn btn-primary" type="submit">إنشاء غرفة بث</button><small>إنشاء الغرفة ودردشةها متاحان؛ الفيديو المباشر يحتاج تكامل WebRTC لاحقاً.</small></form><div class="section-title"><h2>غرف نشطة</h2><button id="refreshLive" class="text-btn">تحديث</button></div>
-          <div id="liveRooms" class="room-grid"><div class="loading-card">جارٍ تحميل الغرف…</div></div>
+          <div class="page-heading"><div><span class="eyebrow">LIVO CREATOR LIVE</span><h1>البث المباشر</h1></div><span class="live-tag">● LIVE</span></div>
+          <div class="live-intro glass"><div class="live-orbit">◉</div><div><b>بثّك أنت، وجمهورك معك</b><p>ابدأ بثاً فردياً، تفاعل مع المشاهدين واستقبل هدايا LIVO.</p></div></div>
+          <div id="liveEligibilityCard" class="live-eligibility-card"><div class="loading-card">جارٍ التحقق من شروط فتح البث…</div></div>
+          <form id="startLiveForm" class="upload-panel live-create hidden"><label>عنوان البث<input id="liveTitle" maxlength="100" placeholder="اكتب عنوان بثك المباشر" required></label><button id="startLiveButton" class="btn btn-primary" type="submit">بدء بث مباشر</button><small>بث فردي باسم حسابك، مع دردشة فورية وهدايا للمذيع.</small></form>
+          <div class="section-title"><h2>البثوث المباشرة الآن</h2><button id="refreshLive" class="text-btn">تحديث</button></div>
+          <div id="liveRooms" class="room-grid"><div class="loading-card">جارٍ تحميل البثوث…</div></div>
           <div id="roomStage" class="room-stage hidden"></div>
         </section>
         <section id="walletPage" class="page">
