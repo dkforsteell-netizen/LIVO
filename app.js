@@ -86,7 +86,7 @@ async function openOwnerFinance(){
  $("ownerWithdrawForm").onsubmit=async e=>{e.preventDefault();const {error}=await supabase.rpc("livo_owner_request_withdrawal",{p_amount:Number($("ownerWithdrawAmount").value),p_method:$("ownerWithdrawMethod").value,p_reference:$("ownerWithdrawReference").value.trim(),p_idempotency_key:crypto.randomUUID()});if(error)toast(error.message);else{toast("تم إنشاء طلب السحب.");openOwnerFinance();}};
  document.querySelectorAll("[data-save-package]").forEach(b=>b.onclick=async()=>{const id=Number(b.dataset.savePackage),price=Number(document.querySelector('[data-package-price="'+id+'"]').value);const {error}=await supabase.rpc("livo_owner_update_topup_package",{p_package_id:id,p_price:price});toast(error?error.message:"تم تحديث السعر.");});
  document.querySelectorAll("[data-withdraw-status]").forEach(b=>b.onclick=async()=>{const {error}=await supabase.rpc("livo_owner_set_withdrawal_status",{p_withdrawal_id:b.dataset.withdrawId,p_status:b.dataset.withdrawStatus,p_note:null});if(error)toast(error.message);else{toast("تم تحديث حالة السحب.");openOwnerFinance();}});
- document.querySelectorAll("[data-confirm-topup]").forEach(b=>b.onclick=async()=>{const {error}=await supabase.rpc("livo_owner_confirm_diamond_topup",{p_request_id:b.dataset.confirmTopup,p_note:null});if(error)toast(error.message);else{toast("تم تأكيد الدفع وإضافة الماس.");openOwnerFinance();}});
+
 }
 
 function mountLivoFeatureButtons(){
