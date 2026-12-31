@@ -101,3 +101,15 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 
 /* International language switcher and RTL/LTR adaptive layout */
 .livo-language-select{appearance:none;-webkit-appearance:none;background:#071a2b;color:#dceeff;border:1px solid #1d5477;border-radius:10px;padding:7px 10px;font-size:11px;min-width:94px;outline:none}.livo-language-select:focus{border-color:#00d8ff;box-shadow:0 0 0 2px #00d8ff30}.livo-auth-language{display:flex;justify-content:flex-end;margin-bottom:12px}.livo-settings-language{display:inline-flex;margin:6px}.topbar-actions{gap:8px}html[dir="ltr"] .topbar-actions{flex-direction:row}html[dir="ltr"] .page-heading,html[dir="ltr"] .profile-header{text-align:left}html[dir="ltr"] .nav-item{direction:ltr}html[dir="ltr"] .bottom-nav:before{text-align:left}html[dir="ltr"] .nav-item.active{border-inline-start-color:#00d8ff}html[dir="ltr"] .content-area{direction:ltr}html[dir="ltr"] .livo-bot-log .user-question{text-align:right}@media(min-width:1024px){html[dir="ltr"] #mainApp{margin:0 0 0 236px}html[dir="ltr"] .bottom-nav{inset:0 auto 0 0;border-left:0;border-right:1px solid #1a3a53}html[dir="ltr"] .bottom-nav:before{text-align:left}}
+
+/* Cinematic gift overlay: transparent video, non-blocking controls and neon fallback */
+.livo-gift-fx{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;overflow:hidden;pointer-events:none;isolation:isolate}
+.livo-gift-cinematic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100vw;max-height:100dvh;mix-blend-mode:screen;opacity:0;animation:livoGiftFadeIn .32s ease-out forwards;pointer-events:none;background:transparent}
+.livo-gift-cinematic.is-fading{animation:livoGiftFadeOut .35s ease-in forwards}
+.livo-gift-fx-mute{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:1202;pointer-events:auto;border:1px solid #00d8ff80;background:#02050cdd;color:#dceeff;border-radius:999px;padding:8px 12px;font:600 11px inherit;box-shadow:0 0 18px #0066ff55;backdrop-filter:blur(8px)}
+.livo-gift-fx-card{pointer-events:none}
+@keyframes livoGiftFadeIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@keyframes livoGiftFadeOut{from{opacity:1}to{opacity:0}}
+.gift-animation-row{display:grid;gap:8px;padding:12px;border:1px solid #1b5270;border-radius:14px;background:#061321;margin:10px 0}
+.gift-animation-row small{color:#9ebbd0}
+@media(prefers-reduced-motion:reduce){.livo-gift-cinematic{animation:none;opacity:1}.livo-gift-cinematic.is-fading{opacity:0}}
