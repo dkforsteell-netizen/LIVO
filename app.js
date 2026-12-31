@@ -10,8 +10,8 @@ let liveMediaStream = null, liveSignalChannel = null, liveCameraFacing = "user",
 let authMode = "login", toastTimer;
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function safeUrl(value){try{const u=new URL(String(value||""),location.href);return u.protocol==="https:"?esc(u.href):"";}catch{return "";}}
-function fmt(v){return new Intl.NumberFormat("ar-EG").format(Number(v||0));}
-function timeAgo(value){const d=Math.max(0,Date.now()-new Date(value).getTime());if(d<60000)return "الآن";if(d<3600000)return Math.floor(d/60000)+" د";if(d<86400000)return Math.floor(d/3600000)+" س";return new Date(value).toLocaleDateString("ar-EG");}
+function fmt(v){return window.LIVO_I18N?LIVO_I18N.formatNumber(v):new Intl.NumberFormat("ar-EG").format(Number(v||0));}
+function timeAgo(value){const d=Math.max(0,Date.now()-new Date(value).getTime());if(d<60000)return "الآن";if(d<3600000)return Math.floor(d/60000)+" د";if(d<86400000)return Math.floor(d/3600000)+" س";return window.LIVO_I18N?LIVO_I18N.formatDate(value):new Date(value).toLocaleDateString("ar-EG");}
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
 function notice(message="",type="info"){const el=$("authNotice");el.textContent=message;el.classList.toggle("is-error",type==="error");el.classList.toggle("is-success",type==="success");el.setAttribute("role",type==="error"?"alert":"status");}
 function setAuthMode(mode){if(!["login","signup","reset"].includes(mode))return;authMode=mode;document.querySelectorAll(".auth-tab").forEach(b=>{const active=b.dataset.auth===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});$("authTitle").textContent=mode==="signup"?"أنشئ حسابك في LIVO":mode==="reset"?"استعادة كلمة المرور":"مرحباً بعودتك";$("signupPromo").classList.toggle("hidden",mode!=="signup");$("livoSignupConsent")?.classList.toggle("hidden",mode!=="signup");$("authSubtitle").textContent=mode==="signup"?"ابدأ رحلتك مع مجتمع LIVO.":mode==="reset"?"سنرسل رابط الاستعادة إلى بريدك.":"سجّل الدخول وتواصل مع مجتمعك.";$("nameWrap").classList.toggle("hidden",mode!=="signup");$("authName").required=mode==="signup";$("passwordWrap").classList.toggle("hidden",mode==="reset");$("authPassword").required=mode!=="reset";$("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";$("authSubmit").textContent=mode==="signup"?"إنشاء الحساب":mode==="reset"?"إرسال رابط الاستعادة":"دخول إلى LIVO";$("authSubmit").disabled=false;notice("");}
@@ -288,3 +288,5 @@ function livoMountPolicySupport(){
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("LIVO PWA registration",err)));
 }
+
+document.addEventListener("livo:languagechange",()=>{document.querySelectorAll("[data-livo-language]").forEach(x=>x.value=LIVO_I18N.language);});
