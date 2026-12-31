@@ -168,3 +168,7 @@ body.livo-guest-auth-open .guest-auth-close{display:grid;place-items:center;posi
 #homePage .video-card .tiktok-actions .video-action.liked{
   color:#00d8ff;text-shadow:0 0 10px #00d8ff;
 }
+
+
+/* Guest feed remains unobstructed; keep the watermark away from sound and action rails. */
+#homePage .livo-video-watermark{top:16px!important;right:14px!important;left:auto!important;bottom:auto!important;opacity:.65!important;pointer-events:none!important}
