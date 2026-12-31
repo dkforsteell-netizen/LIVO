@@ -132,3 +132,22 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 .video-mute-toggle{border-color:#00d8ff66}
 
 #profilePage{overflow:visible}
+
+
+/* Keep the five bottom navigation items isolated; never cover the profile tab. */
+.bottom-nav{isolation:isolate;overflow:visible}
+.bottom-nav>.nav-item{position:relative;z-index:1;min-width:0}
+.bottom-nav>.nav-item[data-page="profilePage"]{z-index:3;display:flex;align-items:center;justify-content:center}
+.bottom-nav>.nav-item[data-page="profilePage"] .nav-icon{
+  width:26px;height:26px;display:grid;place-items:center;
+  color:inherit;background:transparent;border:0;border-radius:0;
+  box-shadow:none;text-shadow:none;
+}
+.bottom-nav>.nav-item[data-page="profilePage"] .nav-icon svg{
+  display:block;width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.bottom-nav>.nav-item[data-page="profilePage"]::before,
+.bottom-nav>.nav-item[data-page="profilePage"]::after{content:none!important;display:none!important}
+.bottom-nav>.nav-item[data-page="profilePage"] .nav-icon::before,
+.bottom-nav>.nav-item[data-page="profilePage"] .nav-icon::after{content:none!important;display:none!important}
