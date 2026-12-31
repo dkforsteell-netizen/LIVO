@@ -97,7 +97,7 @@ body,#mainApp{font-size:13px;line-height:1.35}
 .profile-menu-open{width:38px;height:36px;border:1px solid #0066ff88;border-radius:11px;background:#071522;color:#00d8ff;font-size:25px;line-height:1;display:grid;place-items:center}
 .profile-action-row{display:flex;gap:7px;margin:0 0 12px}
 .profile-action-row>*{flex:1;min-width:0}
-#profilePage>.profile-details,#profilePage>#livoFeatureButtons{display:none!important}
+#profilePage>.profile-details,#profilePage #livoFeatureButtons{display:none!important}
 .livo-profile-drawer-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,5,12,.72);opacity:0;visibility:hidden;transition:opacity 250ms ease,visibility 250ms ease}
 .livo-profile-drawer-overlay.is-open{opacity:1;visibility:visible}
 .livo-profile-drawer{position:fixed;z-index:1501;top:0;bottom:0;inset-inline-end:0;width:min(84vw,320px);max-width:320px;background:#050e19;border-inline-start:1px solid #1a5275;box-shadow:0 0 32px #0009;transform:translateX(105%);transition:transform 250ms ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
