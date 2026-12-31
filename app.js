@@ -1,98 +1,44 @@
-/* LIVO starter auth UI. Only the publishable key belongs in this browser file. */
+/* LIVO browser client: publishable key only; RLS remains the security boundary. */
 const SUPABASE_URL = "https://nhtwdmmegnfagsfsylng.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JKqugNrjYqqBeKCgkrXMcw_wAyPmOuo";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-const $ = (id) => document.getElementById(id);
-const authPanel = $("authPanel"), confirmPanel = $("confirmPanel"), dashboard = $("dashboard");
-let view = "login";
-
-function showOnly(which) {
-  authPanel.classList.toggle("hidden", which !== "auth");
-  confirmPanel.classList.toggle("hidden", which !== "confirm");
-  dashboard.classList.toggle("hidden", which !== "dashboard");
-}
-function setNotice(message, target = "notice", error = false) {
-  const el = $(target); el.textContent = message; el.style.color = error ? "#ff9cac" : "#8de8f6";
-}
-function setView(next) {
-  view = next;
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === next));
-  $("formTitle").textContent = next === "signup" ? "إنشاء حساب جديد" : next === "reset" ? "استعادة كلمة المرور" : "تسجيل الدخول";
-  $("formHint").textContent = next === "signup" ? "أنشئ حسابك وابدأ رحلتك في LIVO." : next === "reset" ? "سنرسل رابط إعادة التعيين إلى بريدك." : "ادخل إلى حسابك لمتابعة مجتمعك.";
-  $("nameLabel").classList.toggle("hidden", next !== "signup");
-  $("fullName").classList.toggle("hidden", next !== "signup");
-  $("passwordLabel").classList.toggle("hidden", next === "reset");
-  $("password").classList.toggle("hidden", next === "reset");
-  $("password").required = next !== "reset";
-  $("password").autocomplete = next === "signup" ? "new-password" : "current-password";
-  $("submitBtn").textContent = next === "signup" ? "إنشاء الحساب" : next === "reset" ? "إرسال رابط الاستعادة" : "دخول إلى LIVO";
-  setNotice("");
-}
-async function renderSession() {
-  const { data: { session }, error } = await supabase.auth.getSession();
-  if (error) { showOnly("auth"); setNotice(error.message, "notice", true); return; }
-  if (session?.user) {
-    showOnly("dashboard");
-    $("userEmail").textContent = session.user.email || "—";
-  } else showOnly("auth");
-}
-document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-
-$("authForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const submit = $("submitBtn");
-  submit.disabled = true; setNotice("جارٍ تنفيذ الطلب…");
-  try {
-    if (view === "signup") {
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { full_name: $("fullName").value.trim() } }
-      });
-      if (error) throw error;
-      if (data.session) await renderSession();
-      else { showOnly("confirm"); setNotice("راجع بريدك واضغط رابط التأكيد.", "confirmNotice"); }
-    } else if (view === "login") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      await renderSession();
-    } else {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname + "?reset=1" });
-      if (error) throw error;
-      setNotice("تم إرسال رابط استعادة كلمة المرور إلى بريدك.");
-    }
-  } catch (err) { setNotice(err.message || "حدث خطأ، حاول مرة أخرى.", "notice", true); }
-  finally { submit.disabled = false; }
-});
-
-$("checkConfirm").addEventListener("click", renderSession);
-$("backToLogin").addEventListener("click", () => { showOnly("auth"); setView("login"); });
-$("logoutBtn").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) setNotice(error.message, "notice", true);
-  else { showOnly("auth"); setView("login"); setNotice("تم تسجيل الخروج بأمان."); }
-});
-
-supabase.auth.onAuthStateChange(async (event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    const newPassword = prompt("أدخل كلمة المرور الجديدة (8 أحرف على الأقل):");
-    if (newPassword && newPassword.length >= 8) {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
-      if (error) alert(error.message); else alert("تم تحديث كلمة المرور. سجّل الدخول من جديد.");
-    }
-  }
-  if (event === "SIGNED_IN" && session) await renderSession();
-  if (event === "SIGNED_OUT") showOnly("auth");
-});
-
-// Minimal protected-route guard for this static single-page starter.
-(async () => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (window.location.search.includes("reset=1")) {
-    showOnly("auth"); setView("login");
-    setNotice("افتح رابط البريد لإعادة التعيين، ثم أدخل كلمة المرور الجديدة عند ظهور الطلب.");
-  } else if (session) await renderSession();
-  else showOnly("auth");
-})();
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $ = id => document.getElementById(id);
+const state = {user:null,profile:null,page:"homePage",videos:[],streams:[],gifts:[],wallet:null,chatUser:null,chatMessages:[],room:null,feed:"all",pendingGiftKeys:new Map(),channel:null};
+const giftIcons = ["♛","✿","♜","✧","🚘","⌂","⛵","♞"];
+let authMode = "login", toastTimer;
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(v){return new Intl.NumberFormat("ar-EG").format(Number(v||0));}
+function timeAgo(value){const d=Math.max(0,Date.now()-new Date(value).getTime());if(d<60000)return "الآن";if(d<3600000)return Math.floor(d/60000)+" د";if(d<86400000)return Math.floor(d/3600000)+" س";return new Date(value).toLocaleDateString("ar-EG");}
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function notice(message,error=false){$("authNotice").textContent=message;$("authNotice").style.color=error?"#ff9cac":"#8de8f6";}
+function setAuthMode(mode){authMode=mode;document.querySelectorAll(".auth-tab").forEach(b=>b.classList.toggle("active",b.dataset.auth===mode));$("authTitle").textContent=mode==="signup"?"أنشئ حسابك في LIVO":mode==="reset"?"استعادة كلمة المرور":"مرحباً بعودتك";$("authSubtitle").textContent=mode==="signup"?"ابدأ رحلتك مع مجتمع LIVO.":mode==="reset"?"سنرسل رابط الاستعادة إلى بريدك.":"سجّل الدخول وتواصل مع مجتمعك.";$("nameWrap").classList.toggle("hidden",mode!=="signup");$("passwordWrap").classList.toggle("hidden",mode==="reset");$("authPassword").required=mode!=="reset";$("authPassword").autocomplete=mode==="signup"?"new-password":"current-password";$("authSubmit").textContent=mode==="signup"?"إنشاء الحساب":mode==="reset"?"إرسال رابط الاستعادة":"دخول إلى LIVO";notice("");}
+document.querySelectorAll(".auth-tab").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.auth)));
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;notice("جارٍ تنفيذ الطلب…");try{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(authMode==="signup"){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$("authName").value.trim()}}});if(error)throw error;if(data.session){await boot(data.session.user);}else notice("تم إنشاء الطلب. راجع بريدك لتأكيد الحساب.");}else if(authMode==="login"){const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await boot(data.user);}else{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;notice("أرسلنا رابط استعادة كلمة المرور إلى بريدك.");}}catch(err){notice(err.message||"تعذر إكمال الطلب.",true);}finally{btn.disabled=false;}});
+async function boot(user){state.user=user;$("authView").classList.add("hidden");$("mainApp").classList.remove("hidden");await loadProfile();await Promise.all([loadVideos(),loadLive(),loadWallet(),loadGifts(),loadConversations(),loadTransactions()]);subscribeRealtime();}
+async function loadProfile(){const {data,error}=await supabase.from("profiles").select("id,username,full_name,avatar_url,country,bio").eq("id",state.user.id).maybeSingle();if(error){console.warn("profile",error);state.profile=null;}else state.profile=data;const p=state.profile||{},name=p.full_name||p.username||"عضو LIVO",initial=(name.trim()[0]||"L").toUpperCase();$("profileName").textContent=name;$("profileHandle").textContent=p.username?"@"+p.username:"عضو جديد";$("profileAvatar").textContent=initial;$("topAvatar").textContent=initial;$("profileEmail").textContent=state.user.email||"—";$("profileCountry").textContent=p.country||"غير محدد";$("profileBio").textContent=p.bio||"أهلاً بك في LIVO";}
+function navigate(page){state.page=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="walletPage"){loadWallet();loadGifts();loadTransactions();}if(page==="messagesPage")loadConversations();if(page==="profilePage")loadTransactions();window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+async function loadVideos(){const host=$("videoFeed");const {data,error}=await supabase.from("videos").select("id,user_id,video_url,thumbnail_url,caption,likes_count,views_count,created_at").order("created_at",{ascending:false}).limit(30);if(error){host.innerHTML='<div class="empty-state">تعذر تحميل الفيديوهات. تحقق من اتصالك وصلاحيات القراءة.</div>';return;}state.videos=data||[];if(!state.videos.length){host.innerHTML='<div class="empty-state">لا توجد فيديوهات منشورة بعد.<br>ستظهر فيديوهات المجتمع هنا عند نشرها.</div>';return;}const ids=[...new Set(state.videos.map(v=>v.user_id))];const [{data:profiles}, {data:likes}] = await Promise.all([supabase.from("profiles").select("id,username,full_name,avatar_url").in("id",ids),supabase.from("video_likes").select("video_id").eq("user_id",state.user.id).in("video_id",state.videos.map(v=>v.id))]);const pm=new Map((profiles||[]).map(p=>[p.id,p])), liked=new Set((likes||[]).map(x=>x.video_id)), saved=new Set(JSON.parse(localStorage.getItem("livo_saved_videos")||"[]"));host.innerHTML=state.videos.map(v=>{const p=pm.get(v.user_id)||{},name=p.full_name||p.username||"عضو LIVO";return '<article class="video-card" data-video="'+v.id+'">'+(v.thumbnail_url?'<img src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':'<div class="video-placeholder">▶</div>')+'<video src="'+esc(v.video_url)+'" playsinline controls preload="none" poster="'+esc(v.thumbnail_url||"")+'"></video><div class="video-info"><div class="video-user"><span class="user-dot">'+esc(name[0]||"L")+'</span>'+esc(name)+'</div><p>'+esc(v.caption||"لحظة من مجتمع LIVO")+'</p></div><div class="video-actions"><button class="video-action '+(liked.has(v.id)?"liked":"")+'" data-like="'+v.id+'">♥<small>'+fmt(v.likes_count)+'</small></button><button class="video-action" data-share="'+v.id+'">↗<small>مشاركة</small></button><button class="video-action '+(saved.has(v.id)?"liked":"")+'" data-save="'+v.id+'">▣<small>حفظ</small></button></div></article>';}).join("");host.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>toggleLike(b.dataset.like,b)));host.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>toggleSave(b.dataset.save,b)));host.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>shareVideo(b.dataset.share)));host.querySelectorAll("video").forEach(v=>v.addEventListener("play",()=>{host.querySelectorAll("video").forEach(other=>{if(other!==v)other.pause();});}));}
+async function toggleLike(id,button){const was=button.classList.contains("liked");button.disabled=true;try{if(was){const {error}=await supabase.from("video_likes").delete().eq("video_id",id).eq("user_id",state.user.id);if(error)throw error;button.classList.remove("liked");}else{const {error}=await supabase.from("video_likes").insert({video_id:id,user_id:state.user.id});if(error&&error.code!=="23505")throw error;button.classList.add("liked");}const count=button.querySelector("small"),v=state.videos.find(x=>x.id===id);if(v){v.likes_count=Math.max(0,Number(v.likes_count)+(was?-1:1));count.textContent=fmt(v.likes_count);}}catch(e){toast("تعذر تحديث الإعجاب: "+e.message);}finally{button.disabled=false;}}
+function toggleSave(id,button){const saved=new Set(JSON.parse(localStorage.getItem("livo_saved_videos")||"[]"));if(saved.has(id)){saved.delete(id);button.classList.remove("liked");toast("أزيل الفيديو من المحفوظات على هذا الجهاز.");}else{saved.add(id);button.classList.add("liked");toast("تم حفظ الفيديو على هذا الجهاز.");}localStorage.setItem("livo_saved_videos",JSON.stringify([...saved]));}
+async function shareVideo(id){const url=location.origin+location.pathname+"#video-"+id;try{if(navigator.share)await navigator.share({title:"LIVO",url});else{await navigator.clipboard.writeText(url);toast("تم نسخ رابط المشاركة.");}}catch(e){if(e.name!=="AbortError")toast("تعذرت المشاركة من هذا الجهاز.");}}
+$("refreshVideos").addEventListener("click",loadVideos);$("followingFeed").addEventListener("click",()=>toast("عرض أتابعه يحتاج استعلام متابعة؛ سيتم تفعيله بعد ربط قائمة المتابَعين."));
+async function loadLive(){const host=$("liveRooms");const {data,error}=await supabase.from("live_streams").select("id,host_id,title,thumbnail_url,is_live,viewer_count,started_at").eq("is_live",true).order("started_at",{ascending:false}).limit(40);if(error){host.innerHTML='<div class="empty-state">تعذر تحميل غرف البث.</div>';return;}state.streams=data||[];if(!state.streams.length){host.innerHTML='<div class="empty-state">لا توجد غرف بث نشطة الآن.<br>عندما يبدأ أحد المبدعين البث ستظهر غرفته هنا.</div>';return;}const ids=[...new Set(state.streams.map(s=>s.host_id))];const {data:profiles}=await supabase.from("profiles").select("id,full_name,username").in("id",ids);const pm=new Map((profiles||[]).map(p=>[p.id,p]));host.innerHTML=state.streams.map(s=>{const p=pm.get(s.host_id)||{};return '<article class="room-card"><span class="room-live">● مباشر · '+fmt(s.viewer_count)+' مشاهد</span><div class="room-title">'+esc(s.title||"بث مباشر")+'</div><div class="room-meta">'+esc(p.full_name||p.username||"مبدع LIVO")+'</div><button class="room-join" data-join="'+s.id+'">دخول الغرفة ←</button></article>';}).join("");host.querySelectorAll("[data-join]").forEach(b=>b.addEventListener("click",()=>openRoom(b.dataset.join)));}
+async function openRoom(id){const stream=state.streams.find(s=>s.id===id);if(!stream)return;state.room=stream;const {error}=await supabase.rpc("livo_join_stream",{p_stream_id:id});if(error){toast("تعذر الانضمام: "+error.message);return;}const stage=$("roomStage");stage.classList.remove("hidden");stage.innerHTML='<div class="stage-head"><h3>'+esc(stream.title||"غرفة بث مباشر")+'</h3><button class="stage-close" id="closeRoom">×</button></div><div class="stage-visual">◉</div><div class="stage-meta">البث متصل · '+fmt(stream.viewer_count)+' مشاهد</div><div class="stage-actions"><button class="btn btn-primary" id="roomGift">إرسال هدية</button><button class="btn btn-quiet" id="leaveRoom">مغادرة الغرفة</button></div><div class="empty-state">الدردشة المباشرة تحتاج جدول رسائل بث مستقل غير موجود حالياً في قاعدة البيانات.</div>';const close=async()=>{await supabase.rpc("livo_leave_stream",{p_stream_id:id});stage.classList.add("hidden");state.room=null;};$("closeRoom").onclick=close;$("leaveRoom").onclick=close;$("roomGift").onclick=()=>openGiftPicker(id,stream.host_id);stage.scrollIntoView({behavior:"smooth",block:"start"});}
+$("refreshLive").addEventListener("click",loadLive);
+async function loadWallet(){const {data,error}=await supabase.from("wallets").select("balance,updated_at").eq("user_id",state.user.id).maybeSingle();if(error){$("walletBalance").textContent="غير متاح";return;}state.wallet=data;$("walletBalance").textContent=fmt(data?.balance||0)+" ◆";}
+async function loadGifts(){const {data,error}=await supabase.from("gifts").select("id,name,price_diamonds,image_url,is_active").eq("is_active",true).order("price_diamonds");const host=$("giftCatalog");if(error){host.innerHTML='<div class="empty-state">تعذر تحميل كتالوج الهدايا.</div>';return;}state.gifts=data||[];if(!state.gifts.length){host.innerHTML='<div class="empty-state">لا توجد هدايا متاحة حالياً.</div>';return;}host.innerHTML=state.gifts.map((g,i)=>'<article class="gift-card"><div class="gift-art">'+(g.image_url?'<img src="'+esc(g.image_url)+'" alt="" style="max-height:62px;max-width:100%">':giftIcons[i%giftIcons.length])+'</div><h3>'+esc(g.name)+'</h3><div class="gift-price">◆ '+fmt(g.price_diamonds)+' ماس</div><button class="gift-send" data-gift="'+g.id+'">إرسال هدية</button></article>').join("");host.querySelectorAll("[data-gift]").forEach(b=>b.addEventListener("click",()=>{if(!state.streams.length){toast("لا توجد غرفة بث نشطة لإرسال الهدية إليها.");return;}openGiftPicker(state.streams[0].id,state.streams[0].host_id,b.dataset.gift);}));}
+function openGiftPicker(streamId,recipientId,preselected){const gift=state.gifts.find(g=>g.id===preselected)||state.gifts[0];if(!gift){toast("كتالوج الهدايا غير متاح.");return;}modal('<h3>إرسال هدية</h3><p>اختر الهدية والكمية. يتم تنفيذ الخصم والتوزيع داخل الدالة المؤمّنة في قاعدة البيانات.</p><label>الهدية<select id="giftChoice">'+state.gifts.map(g=>'<option value="'+g.id+'" '+(g.id===gift.id?"selected":"")+'>'+esc(g.name)+' · '+fmt(g.price_diamonds)+' ماس</option>').join("")+'</select></label><label>الكمية<input id="giftQuantity" type="number" min="1" max="1000" value="1" inputmode="numeric"></label><div class="modal-actions"><button class="btn btn-primary" id="confirmGift">تأكيد الإرسال</button><button class="btn btn-quiet" id="cancelModal">إلغاء</button></div>');$("cancelModal").onclick=closeModal;$("confirmGift").onclick=()=>sendGift(streamId,recipientId,$("giftChoice").value,Number($("giftQuantity").value),$("confirmGift"));}
+async function sendGift(streamId,recipientId,giftId,quantity,button){if(!Number.isInteger(quantity)||quantity<1||quantity>1000){toast("الكمية يجب أن تكون بين 1 و1000.");return;}const requestKey=streamId+":"+giftId+":"+quantity;let key=state.pendingGiftKeys.get(requestKey);if(!key){key=crypto.randomUUID();state.pendingGiftKeys.set(requestKey,key);}button.disabled=true;button.textContent="جارٍ الإرسال…";try{const {data,error}=await supabase.rpc("livo_send_gift",{p_stream_id:streamId,p_gift_id:giftId,p_quantity:quantity,p_idempotency_key:key});if(error)throw error;state.pendingGiftKeys.delete(requestKey);closeModal();const result=Array.isArray(data)?data[0]:data;toast("تم إرسال الهدية بنجاح · "+fmt(result?.total_diamonds||0)+" ماس");await Promise.all([loadWallet(),loadTransactions()]);}catch(e){button.disabled=false;button.textContent="إعادة المحاولة";toast("لم يكتمل الإرسال. أعد المحاولة للاحتفاظ بنفس رقم الطلب: "+e.message);}}
+async function loadTransactions(){const {data,error}=await supabase.from("wallet_transactions").select("id,transaction_type,amount,balance_after,description,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(30);const html=error?'<div class="empty-state">تعذر تحميل سجل المعاملات.</div>':!data?.length?'<div class="empty-state">لا توجد معاملات مسجلة بعد.</div>':data.map(t=>'<div class="history-item"><div><b>'+esc(t.description||transactionLabel(t.transaction_type))+'</b><small>'+timeAgo(t.created_at)+'</small></div><span class="history-amount">'+(t.amount>0?"+":"")+fmt(t.amount)+' ◆</span></div>').join("");$("walletHistory").innerHTML=html;$("profileTransactions").innerHTML=html;}
+function transactionLabel(t){return ({gift_sent:"إرسال هدية",gift_received:"استلام هدية",recharge:"شحن رصيد",withdrawal:"سحب",refund:"استرداد",adjustment:"تعديل رصيد"})[t]||t;}
+async function loadConversations(){const host=$("conversationList");const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,is_read,created_at").or("sender_id.eq."+state.user.id+",recipient_id.eq."+state.user.id).order("created_at",{ascending:false}).limit(150);if(error){host.innerHTML='<div class="empty-state">تعذر تحميل الرسائل.</div>';return;}const latest=new Map();(data||[]).forEach(m=>{const other=m.sender_id===state.user.id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m);});if(!latest.size){host.innerHTML='<div class="empty-state">لا توجد محادثات بعد.<br>يمكنك بدء محادثة من زر «رسالة جديدة».</div>';return;}const ids=[...latest.keys()];const {data:profiles}=await supabase.from("profiles").select("id,full_name,username").in("id",ids);const pm=new Map((profiles||[]).map(p=>[p.id,p]));host.innerHTML=ids.map(id=>{const m=latest.get(id),p=pm.get(id)||{},name=p.full_name||p.username||"مستخدم LIVO";return '<button class="conversation-item" data-chat="'+id+'"><span class="conversation-avatar">'+esc(name[0]||"L")+'</span><span class="conversation-copy"><b>'+esc(name)+'</b><p>'+esc(m.body)+'</p></span><time class="conversation-time">'+timeAgo(m.created_at)+'</time></button>';}).join("");host.querySelectorAll("[data-chat]").forEach(b=>b.addEventListener("click",()=>openChat(b.dataset.chat)));}
+async function openChat(userId){state.chatUser=userId;$("chatPanel").classList.remove("hidden");const {data:profile}=await supabase.from("profiles").select("id,full_name,username").eq("id",userId).maybeSingle();const name=profile?.full_name||profile?.username||"مستخدم LIVO";const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,is_read,created_at").or("and(sender_id.eq."+state.user.id+",recipient_id.eq."+userId+"),and(sender_id.eq."+userId+",recipient_id.eq."+state.user.id+")").order("created_at",{ascending:true}).limit(200);if(error){toast("تعذر فتح المحادثة: "+error.message);return;}state.chatMessages=data||[];if(state.chatMessages.some(m=>m.recipient_id===state.user.id&&!m.is_read)){await supabase.from("messages").update({is_read:true}).eq("recipient_id",state.user.id).eq("sender_id",userId).eq("is_read",false);}const panel=$("chatPanel");panel.innerHTML='<div class="chat-head"><span class="conversation-avatar">'+esc(name[0]||"L")+'</span><strong>'+esc(name)+'</strong><div class="chat-tools"><button id="blockInfo">حظر / إلغاء</button><button id="closeChat">إغلاق</button></div></div><div id="chatMessages" class="chat-messages">'+state.chatMessages.map(m=>'<div class="bubble '+(m.sender_id===state.user.id?"mine":"")+'">'+esc(m.body)+'<time>'+timeAgo(m.created_at)+'</time></div>').join("")+'</div><form id="chatForm" class="chat-form"><input id="chatText" maxlength="2000" placeholder="اكتب رسالتك…" required><button type="submit">إرسال</button></form>';const list=$("chatMessages");list.scrollTop=list.scrollHeight;$("closeChat").onclick=()=>panel.classList.add("hidden");$("blockInfo").onclick=()=>toast("ميزة الحظر غير متاحة بعد: لا يوجد جدول blocks أو دالة حظر في قاعدة البيانات.");$("chatForm").onsubmit=sendMessage;}
+async function sendMessage(e){e.preventDefault();const input=$("chatText"),body=input.value.trim();if(!body||!state.chatUser)return;const btn=e.submitter;btn.disabled=true;const {error}=await supabase.from("messages").insert({sender_id:state.user.id,recipient_id:state.chatUser,body});btn.disabled=false;if(error){toast("تعذر إرسال الرسالة: "+error.message);return;}input.value="";await openChat(state.chatUser);await loadConversations();}
+$("newMessage").addEventListener("click",async()=>{const {data,error}=await supabase.from("profiles").select("id,full_name,username").neq("id",state.user.id).limit(50);if(error){toast("تعذر تحميل قائمة المستخدمين.");return;}if(!data?.length){toast("لا يوجد مستخدمون آخرون متاحون حالياً.");return;}modal('<h3>محادثة جديدة</h3><p>اختر شخصاً لبدء المحادثة.</p><div class="history-list">'+data.map(p=>'<button class="conversation-item" data-newchat="'+p.id+'"><span class="conversation-avatar">'+esc((p.full_name||p.username||"L")[0])+'</span><span class="conversation-copy"><b>'+esc(p.full_name||p.username||"عضو LIVO")+'</b></span></button>').join("")+'</div><button id="cancelModal" class="btn btn-quiet full">إغلاق</button>');$("cancelModal").onclick=closeModal;document.querySelectorAll("[data-newchat]").forEach(b=>b.onclick=()=>{closeModal();openChat(b.dataset.newchat);});});
+function modal(html){$("modalRoot").innerHTML='<div class="modal-card">'+html+'</div>';$("modalRoot").classList.remove("hidden");}function closeModal(){$("modalRoot").classList.add("hidden");$("modalRoot").innerHTML="";}
+$("profileLogout").onclick=$("profileLogoutBottom").onclick=logout;async function logout(){const {error}=await supabase.auth.signOut();if(error){toast(error.message);return;}state.user=null;$("mainApp").classList.add("hidden");$("authView").classList.remove("hidden");setAuthMode("login");}
+$("topAvatar").onclick=()=>navigate("profilePage");$("topSearch").onclick=()=>toast("البحث العام يحتاج فهرس بحث أو endpoint مخصص.");$("notificationsBtn").onclick=async()=>{const {data,error}=await supabase.from("notifications").select("id,title,body,is_read,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(20);if(error){toast("تعذر تحميل الإشعارات.");return;}modal('<h3>الإشعارات</h3>'+(data?.length?data.map(n=>'<div class="history-item"><div><b>'+esc(n.title||"إشعار")+'</b><small>'+esc(n.body||"")+' · '+timeAgo(n.created_at)+'</small></div></div>').join(""):'<div class="empty-state">لا توجد إشعارات.</div>')+'<button id="cancelModal" class="btn btn-quiet full">إغلاق</button>');$("cancelModal").onclick=closeModal;};
+function subscribeRealtime(){if(state.channel)supabase.removeChannel(state.channel);state.channel=supabase.channel("livo-user-"+state.user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"recipient_id=eq."+state.user.id},()=>{loadConversations();if(state.chatUser)openChat(state.chatUser);}).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+state.user.id},()=>{$("notificationDot").style.display="block";}).subscribe();}
+supabase.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){state.user=null;$("mainApp").classList.add("hidden");$("authView").classList.remove("hidden");}else if(event==="PASSWORD_RECOVERY"){const next=prompt("أدخل كلمة المرور الجديدة (8 أحرف على الأقل):");if(next&&next.length>=8)supabase.auth.updateUser({password:next}).then(({error})=>toast(error?error.message:"تم تحديث كلمة المرور."));}});
+(async()=>{const {data,error}=await supabase.auth.getSession();if(error){notice(error.message,true);return;}if(data.session?.user)await boot(data.session.user);else{$("authView").classList.remove("hidden");$("mainApp").classList.add("hidden");}})();
