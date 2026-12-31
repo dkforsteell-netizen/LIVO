@@ -166,3 +166,9 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 #modalRoot .modal-card{overflow:hidden}
 #modalRoot .livo-modal-content{overflow-y:auto;overscroll-behavior:contain}
 .chat-backbar{width:100%;box-sizing:border-box}
+
+/* v11: compact safe-area-aware top bar and clean guest-auth back arrow */
+.topbar{box-sizing:border-box;height:calc(65px + env(safe-area-inset-top));min-height:calc(65px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);overflow:visible}
+.guest-auth-close{width:40px!important;height:40px!important;min-width:40px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:10px!important;background:rgba(255,255,255,.035)!important;color:#dce8f2!important;box-shadow:none!important;font-size:0!important;line-height:1!important}
+.guest-auth-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.guest-auth-close:active{color:#00d8ff!important;background:rgba(0,216,255,.1)!important}
