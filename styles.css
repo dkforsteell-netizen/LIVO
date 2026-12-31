@@ -156,3 +156,13 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 /* Auth must never cover the guest feed unless explicitly opened by a user action. */
 #authView.hidden,[hidden]#authView{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #authView:not(.hidden){display:flex;visibility:visible;opacity:1;pointer-events:auto}
+
+
+/* Unified sticky back header for every modal and chat sheet. */
+.livo-sticky-backbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(6,13,24,.95);border-bottom:1px solid rgba(255,255,255,.08);color:#e7f1fb;min-height:56px;backdrop-filter:blur(12px)}
+.livo-back-button{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(0,102,255,.12);color:#00d8ff;cursor:pointer}
+.livo-back-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.livo-back-title{font-size:14px;font-weight:650;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalRoot .modal-card{overflow:hidden}
+#modalRoot .livo-modal-content{overflow-y:auto;overscroll-behavior:contain}
+.chat-backbar{width:100%;box-sizing:border-box}
