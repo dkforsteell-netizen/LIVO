@@ -21,14 +21,14 @@
       <div class="auth-card glass">
         <div class="eyebrow">مساحتك. صوتك. عالمك.</div><h1 id="authTitle">مرحباً بعودتك</h1>
         <p id="authSubtitle" class="muted">سجّل الدخول وتواصل مع مجتمعك.</p>
-        <div class="auth-tabs"><button class="auth-tab active" data-auth="login">دخول</button><button class="auth-tab" data-auth="signup">حساب جديد</button><button class="auth-tab" data-auth="reset">استعادة</button></div>
-        <form id="authForm">
+        <div class="auth-tabs"><button type="button" class="auth-tab active" data-auth="login" aria-pressed="true">دخول</button><button type="button" class="auth-tab" data-auth="signup" aria-pressed="false">حساب جديد</button><button type="button" class="auth-tab" data-auth="reset" aria-pressed="false">استعادة</button></div>
+        <form id="authForm" novalidate>
           <label id="nameWrap" class="hidden">الاسم الظاهر<input id="authName" autocomplete="name" placeholder="اسمك"></label>
           <label>البريد الإلكتروني<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required dir="ltr"></label>
           <label id="passwordWrap">كلمة المرور<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required dir="ltr"></label>
           <button id="authSubmit" class="btn btn-primary full" type="submit">دخول إلى LIVO</button>
         </form>
-        <p id="authNotice" class="notice" aria-live="polite"></p>
+        <p id="authNotice" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
         <p class="legal-note">باستخدام LIVO، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
       </div>
       <footer class="auth-footer">LIVO <span>·</span> تجربة رقمية بهوية كروم وأزرق كهربائي</footer>
