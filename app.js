@@ -230,6 +230,7 @@ const LIVO_FAQ=[
 function livoPolicyModal(){modal('<h3>الشروط والسياسات وإرشادات المجتمع</h3><div class="livo-policy-copy">'+esc(LIVO_POLICY_TEXT).replace(/\n/g,"<br><br>")+'</div><button class="btn btn-primary full" id="livoPolicyClose">إغلاق</button>');$("livoPolicyClose").onclick=closeModal;}
 function livoTextBlocked(text){const words=window.__livoBlockedWords||[];const value=String(text||"").toLocaleLowerCase();return words.some(w=>value.includes(String(w).toLocaleLowerCase()));}
 async function livoLoadBlockedWords(){if(!state.user)return;const {data,error}=await supabase.from("blocked_words").select("word").eq("is_active",true);if(!error)window.__livoBlockedWords=(data||[]).map(x=>x.word);}
+async function livoReportFlow(){const type=prompt("نوع البلاغ: video أو comment أو live أو message أو account");if(!["video","comment","live","message","account"].includes(String(type||"").toLowerCase())){toast("نوع البلاغ غير صحيح.");return;}const id=prompt("أدخل معرّف المحتوى أو الحساب:");if(!id)return;await livoSubmitReport(type.toLowerCase(),id.trim());}
 async function livoSubmitReport(type,id){if(!state.user){toast("سجّل الدخول أولاً.");return;}const reason=prompt("اكتب سبب البلاغ باختصار:");if(!reason||reason.trim().length<3)return;const {error}=await supabase.from("reports").insert({reporter_id:state.user.id,target_type:type,target_id:String(id),reason:reason.trim()});toast(error?"تعذر إرسال البلاغ: "+error.message:"تم إرسال البلاغ إلى فريق المراجعة.");}
 async function livoCreateTicket(subject,body){if(!state.user){toast("سجّل الدخول أولاً.");return;}const {data:t,error}=await supabase.from("support_tickets").insert({user_id:state.user.id,subject:subject.trim(),category:"general"}).select("id").single();if(error){toast(error.message);return;}const {error:me}=await supabase.from("support_messages").insert({ticket_id:t.id,sender_id:state.user.id,body:body.trim()});toast(me?"تم إنشاء التذكرة، لكن تعذر إرسال الرسالة الأولى.":"تم تحويل طلبك إلى تذكرة دعم.");}
 function livoBotAnswer(q){const s=String(q||"").toLocaleLowerCase();const rules=[
@@ -262,7 +263,7 @@ async function livoOpenOwnerModeration(){
 document.addEventListener("DOMContentLoaded",()=>{$("livoSignupPolicies")?.addEventListener("click",livoPolicyModal);});
 function livoMountPolicySupport(){
  const host=$("livoFeatureButtons");if(!host||$("livoSupportBtn"))return;
- const items=[["livoPolicyBtn","الشروط والسياسات",livoPolicyModal],["livoSupportBtn","مركز الدعم",openLivoSupportCenter],["livoReportAccountBtn","إبلاغ عن حساب",()=>livoSubmitReport("account",state.profile?.id||state.user.id)]];
+ const items=[["livoPolicyBtn","الشروط والسياسات",livoPolicyModal],["livoSupportBtn","مركز الدعم",openLivoSupportCenter],["livoReportAccountBtn","إرسال بلاغ",livoReportFlow]];
  for(const [id,label,fn] of items){const b=document.createElement("button");b.id=id;b.className="btn btn-quiet";b.textContent=label;b.onclick=fn;host.appendChild(b);}
  isLivoOwner().then(ok=>{if(ok&&!$("livoModerationBtn")){const b=document.createElement("button");b.id="livoModerationBtn";b.className="btn btn-quiet";b.textContent="إدارة الأمان والبلاغات";b.onclick=livoOpenOwnerModeration;host.appendChild(b);const s=document.createElement("button");s.id="livoOwnerSupportBtn";s.className="btn btn-quiet";s.textContent="لوحة تذاكر الدعم";s.onclick=livoOpenOwnerSupport;}});
 }
