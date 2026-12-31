@@ -2,60 +2,86 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#02050c">
-  <title>LIVO | دخول آمن</title>
+  <meta name="description" content="LIVO — بث مباشر، فيديوهات قصيرة وتواصل اجتماعي بهوية كروم وأزرق كهربائي.">
+  <title>LIVO — عالمك المباشر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="brand">
-      <div class="brand-mark">L</div>
-      <div><h1>LIVO</h1><p>مساحتك للبث والتواصل</p></div>
-      <span class="secure">● اتصال آمن</span>
-    </header>
-    <section id="authPanel" class="panel">
-      <div class="eyebrow">مرحباً بك في عالم LIVO</div>
-      <h2 id="formTitle">تسجيل الدخول</h2>
-      <p class="muted" id="formHint">ادخل إلى حسابك لمتابعة مجتمعك.</p>
-      <div class="tabs" role="tablist" aria-label="خيارات الحساب">
-        <button class="tab active" data-view="login" type="button">دخول</button>
-        <button class="tab" data-view="signup" type="button">حساب جديد</button>
-        <button class="tab" data-view="reset" type="button">استعادة</button>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="app-shell">
+    <section id="authView" class="auth-screen">
+      <header class="auth-brand"><span class="brand-symbol">L</span><div><b>LIVO</b><small>LIVE YOUR MOMENT</small></div><span class="secure-pill">● اتصال آمن</span></header>
+      <div class="auth-card glass">
+        <div class="eyebrow">مساحتك. صوتك. عالمك.</div><h1 id="authTitle">مرحباً بعودتك</h1>
+        <p id="authSubtitle" class="muted">سجّل الدخول وتواصل مع مجتمعك.</p>
+        <div class="auth-tabs"><button class="auth-tab active" data-auth="login">دخول</button><button class="auth-tab" data-auth="signup">حساب جديد</button><button class="auth-tab" data-auth="reset">استعادة</button></div>
+        <form id="authForm">
+          <label id="nameWrap" class="hidden">الاسم الظاهر<input id="authName" autocomplete="name" placeholder="اسمك"></label>
+          <label>البريد الإلكتروني<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required dir="ltr"></label>
+          <label id="passwordWrap">كلمة المرور<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required dir="ltr"></label>
+          <button id="authSubmit" class="btn btn-primary full" type="submit">دخول إلى LIVO</button>
+        </form>
+        <p id="authNotice" class="notice" aria-live="polite"></p>
+        <p class="legal-note">باستخدام LIVO، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
       </div>
-      <form id="authForm" novalidate>
-        <label id="nameLabel" class="hidden" for="fullName">الاسم</label>
-        <input id="fullName" class="hidden" autocomplete="name" placeholder="اسمك">
-        <label for="email">البريد الإلكتروني</label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
-        <label id="passwordLabel" for="password">كلمة المرور</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-        <button id="submitBtn" class="primary" type="submit">دخول إلى LIVO</button>
-      </form>
-      <div id="notice" class="notice" role="status" aria-live="polite"></div>
-      <p class="fine">بإنشاء حساب، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
+      <footer class="auth-footer">LIVO <span>·</span> تجربة رقمية بهوية كروم وأزرق كهربائي</footer>
     </section>
-    <section id="confirmPanel" class="panel hidden">
-      <div class="icon-ring">✉</div>
-      <h2>تأكيد البريد الإلكتروني</h2>
-      <p class="muted">أرسلنا رسالة تأكيد إلى بريدك. افتح الرسالة واضغط رابط التأكيد، ثم ارجع إلى LIVO.</p>
-      <button id="checkConfirm" class="primary" type="button">تحقّق من حالة التأكيد</button>
-      <button id="backToLogin" class="ghost" type="button">العودة لتسجيل الدخول</button>
-      <div id="confirmNotice" class="notice" role="status"></div>
+
+    <section id="mainApp" class="hidden">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="LIVO"><span class="brand-symbol small">L</span><b>LIVO</b></a>
+        <div class="topbar-actions"><button id="topSearch" class="icon-btn" aria-label="بحث">⌕</button><button id="notificationsBtn" class="icon-btn" aria-label="الإشعارات">♧<i id="notificationDot"></i></button><button id="topAvatar" class="mini-avatar">L</button></div>
+      </header>
+      <main id="content" class="content-area">
+        <section id="homePage" class="page active">
+          <div class="page-heading"><div><span class="eyebrow">اكتشف لحظات جديدة</span><h1>لك الآن <span class="live-pulse"></span></h1></div><button id="refreshVideos" class="outline-btn">تحديث ↻</button></div>
+          <div class="feed-tabs"><button class="selected">لك</button><button id="followingFeed">أتابعه</button><span class="feed-label">فيديوهات قصيرة</span></div>
+          <div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
+        </section>
+        <section id="livePage" class="page">
+          <div class="page-heading"><div><span class="eyebrow">كن جزءاً من اللحظة</span><h1>البث المباشر</h1></div><span class="live-tag">● LIVE</span></div>
+          <div class="live-intro glass"><div class="live-orbit">◉</div><div><b>اللحظة تجمعنا</b><p>اكتشف الغرف النشطة وانضم إلى مجتمع LIVO.</p></div></div>
+          <div class="section-title"><h2>غرف نشطة</h2><button id="refreshLive" class="text-btn">تحديث</button></div>
+          <div id="liveRooms" class="room-grid"><div class="loading-card">جارٍ تحميل الغرف…</div></div>
+          <div id="roomStage" class="room-stage hidden"></div>
+        </section>
+        <section id="walletPage" class="page">
+          <div class="page-heading"><div><span class="eyebrow">رصيدك ومقتنياتك</span><h1>المحفظة والهدايا</h1></div><span class="chrome-chip">LIVO WALLET</span></div>
+          <div class="wallet-hero glass"><div class="wallet-top"><span>رصيد الماس المتاح</span><span class="diamond">◆</span></div><strong id="walletBalance">—</strong><small>يتم جلب الرصيد مباشرة من محفظتك</small></div>
+          <div class="section-title"><h2>متجر الهدايا</h2><span class="muted tiny">الأسعار بالماس</span></div>
+          <div id="giftCatalog" class="gift-grid"><div class="loading-card">جارٍ تحميل الهدايا…</div></div>
+          <div class="section-title transaction-heading"><h2>آخر الحركات</h2></div><div id="walletHistory" class="history-list"></div>
+        </section>
+        <section id="messagesPage" class="page">
+          <div class="page-heading"><div><span class="eyebrow">تواصل بأمان</span><h1>الرسائل</h1></div><button id="newMessage" class="outline-btn">＋ رسالة</button></div>
+          <div id="conversationList" class="conversation-list"><div class="loading-card">جارٍ تحميل المحادثات…</div></div>
+          <div id="chatPanel" class="chat-panel hidden"></div>
+        </section>
+        <section id="profilePage" class="page">
+          <div class="page-heading"><div><span class="eyebrow">مساحتك الشخصية</span><h1>حسابي</h1></div><button id="profileLogout" class="danger-btn">خروج</button></div>
+          <div class="profile-hero glass"><div id="profileAvatar" class="profile-avatar">L</div><div class="profile-copy"><h2 id="profileName">عضو LIVO</h2><p id="profileHandle">—</p><span class="online-pill">● متصل الآن</span></div></div>
+          <div class="profile-details"><div><span>البريد الإلكتروني</span><b id="profileEmail">—</b></div><div><span>الدولة</span><b id="profileCountry">—</b></div><div><span>نبذة</span><b id="profileBio">أهلاً بك في LIVO</b></div></div>
+          <div class="section-title"><h2>سجل المعاملات</h2></div><div id="profileTransactions" class="history-list"></div>
+          <button id="profileLogoutBottom" class="btn btn-quiet full">تسجيل الخروج بأمان</button>
+        </section>
+      </main>
+      <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-item active" data-page="homePage"><span class="nav-icon">⌂</span><small>الرئيسية</small></button>
+        <button class="nav-item" data-page="livePage"><span class="nav-icon live-nav">◉</span><small>بث مباشر</small></button>
+        <button class="nav-item nav-wallet" data-page="walletPage"><span class="nav-icon">◆</span><small>المحفظة</small></button>
+        <button class="nav-item" data-page="messagesPage"><span class="nav-icon">✉</span><small>الرسائل</small></button>
+        <button class="nav-item" data-page="profilePage"><span class="nav-icon">◎</span><small>حسابي</small></button>
+      </nav>
     </section>
-    <section id="dashboard" class="panel hidden">
-      <div class="dashboard-head">
-        <div><div class="eyebrow">مساحة LIVO الخاصة</div><h2>أهلاً بك 👋</h2></div>
-        <div class="avatar">L</div>
-      </div>
-      <p class="muted">تم التحقق من جلسة الدخول. هذه منطقة محمية لا تظهر إلا للمستخدم المسجّل.</p>
-      <div class="account-card"><span>البريد الإلكتروني</span><strong id="userEmail"></strong></div>
-      <div class="account-card"><span>حالة الحساب</span><strong class="online">● متصل</strong></div>
-      <button id="logoutBtn" class="danger" type="button">تسجيل الخروج</button>
-    </section>
-    <footer>© LIVO · تجربة رقمية بهوية كروم وأزرق كهربائي</footer>
   </main>
+  <div id="modalRoot" class="modal-root hidden"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
