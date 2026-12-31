@@ -17,13 +17,17 @@ Open `index.html` through any static HTTPS host. The Supabase JS UMD client is p
 - Messages: conversation list and direct messages using `messages`, plus realtime incoming message refresh.
 - Profile: profile data and wallet transaction history.
 
-## Known schema gaps (not fabricated in the UI)
-- No `blocks` / block relationship table or block/unblock RPC: the chat control explains that block/unblock is not available yet.
-- No live-chat message table / stream chat RPC: the live room shows a clear unavailable notice; normal direct messages work.
-- No comments table or comments RPC: comments are not exposed as a fake feature.
-- Saved videos currently use device-local `localStorage`; there is no server-side bookmarks/saved-videos table.
-- No following-feed query is wired in the current UI; the follows table exists but feed filtering is pending.
-- Video playback is supported from `videos.video_url`; publishing/upload and media storage workflow are not included in the current database schema inspected.
+## Current schema-backed interactions
+- Mutual blocks are stored in `blocks`; RLS blocks direct-message reads/writes and filters likes, follows, comments, live chat and feed results in both directions.
+- Live room chat is stored in `live_stream_messages` and published to Supabase Realtime.
+- Video comments are stored in `video_comments`; authenticated users can read, authors can create/delete their own comments.
+- Saved videos are stored in `video_saves` (per-user).
+- The “أتابعه” feed uses the existing `follows` table.
+- Video playback uses `videos.video_url`; publishing/upload and media storage workflow are not included.
+
+## Remaining product limitations
+- Live room chat is available, but live audio/video transport is not implemented by these database tables.
+- There is no video upload/publishing workflow in this static frontend yet.
 
 ## Security
-The UI checks the Supabase session before showing private screens. This is not a substitute for database RLS. Current public tables have RLS enabled. The browser only uses the publishable key. Wallet reads and transaction history are scoped to the authenticated user's own ID by RLS. Gift sends are delegated to the existing secured database RPC.
+The UI checks the Supabase session before showing private screens. This is not a substitute for database RLS. Current public tables have RLS enabled. The browser only uses the publishable key. Wallet reads and transaction history are scoped to the authenticated user's own ID by RLS. Gift sends are delegated to the existing secured database RPC. Five required SECURITY DEFINER RPCs explicitly deny anon/PUBLIC execution and use an empty search_path while remaining executable by authenticated users.
