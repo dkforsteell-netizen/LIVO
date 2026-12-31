@@ -172,3 +172,7 @@ body.livo-guest-auth-open .guest-auth-close{display:grid;place-items:center;posi
 
 /* Guest feed remains unobstructed; keep the watermark away from sound and action rails. */
 #homePage .livo-video-watermark{top:16px!important;right:14px!important;left:auto!important;bottom:auto!important;opacity:.65!important;pointer-events:none!important}
+
+
+/* Keep the profile drawer's own close control aligned with the shared back-header language. */
+#profileSideDrawer>.livo-drawer-head{position:sticky;top:0;z-index:20;background:rgba(6,13,24,.95);backdrop-filter:blur(12px)}
