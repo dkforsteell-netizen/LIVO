@@ -1,0 +1,26 @@
+/* LIVO signature features — compact, low-cost mobile styles */
+#profileAvatar.livo-aura-basic,#topAvatar.livo-aura-basic{border:1px solid #bfc8d2}
+#profileAvatar.livo-aura-active,#topAvatar.livo-aura-active{border:2px solid #0066ff}
+#profileAvatar.livo-aura-premium,#topAvatar.livo-aura-premium{border:2px solid #00d8ff}
+.livo-arena-tab{font-size:11px!important;color:#00d8ff!important;border-color:rgba(0,216,255,.35)!important}
+.livo-rising,.livo-weekly{margin:9px 0;padding:9px;border:1px solid rgba(0,216,255,.2);border-radius:11px;background:#02050c;color:#e8f2f8}
+.livo-feature-kicker{font-size:10px;letter-spacing:.07em;color:#00d8ff}
+.livo-rising h3,.livo-weekly h3{font-size:13px;margin:4px 0 8px;color:#e8f2f8}
+.livo-rising h3 span{display:inline-block;margin-inline-start:5px;padding:3px 6px;border:1px solid #00d8ff;border-radius:20px;color:#00d8ff;font-size:10px;font-weight:500}
+.livo-rising-card{width:100%;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid rgba(0,102,255,.4);border-radius:9px;background:#050d19;color:#e8f2f8;text-align:start}
+.livo-rising-card img{width:48px;height:54px;object-fit:cover;border-radius:6px}
+.livo-rising-card span,.livo-arena-row span{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.livo-rising-card b,.livo-arena-row b{font-size:12px}
+.livo-rising-card small,.livo-arena-row small{font-size:10px;color:#9baaba;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.livo-rising-card i{font-style:normal;color:#00d8ff;font-size:15px}
+.livo-weekly header{display:inline-block}
+#livo-week-countdown{float:inline-end;margin-top:5px;padding:4px 6px;border:1px solid rgba(0,216,255,.28);border-radius:7px;color:#00d8ff;font-size:10px}
+.livo-arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;clear:both}
+.livo-arena-grid h4{font-size:11px;color:#bfcbd5;margin:6px 0}
+.livo-arena-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid rgba(190,205,220,.12)}
+.livo-arena-row img,.livo-arena-avatar{width:25px;height:25px;flex:0 0 25px;object-fit:cover;border-radius:50%;border:1px solid #0066ff}
+.livo-arena-avatar{display:grid;place-items:center;color:#00d8ff;font-size:11px}
+.livo-arena-row b,.livo-arena-row small,.livo-feature-loading,.livo-feature-empty{font-size:10px}
+.livo-feature-loading,.livo-feature-empty{color:#9baaba;padding:8px 0}
+.livo-rising-player video{display:block;width:100%;max-height:65vh;background:#02050c;border-radius:8px}
+@media(max-width:520px){.livo-rising,.livo-weekly{padding:8px}.livo-arena-grid{gap:6px}}
