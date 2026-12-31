@@ -267,3 +267,24 @@ function livoMountPolicySupport(){
  for(const [id,label,fn] of items){const b=document.createElement("button");b.id=id;b.className="btn btn-quiet";b.textContent=label;b.onclick=fn;host.appendChild(b);}
  isLivoOwner().then(ok=>{if(ok&&!$("livoModerationBtn")){const b=document.createElement("button");b.id="livoModerationBtn";b.className="btn btn-quiet";b.textContent="إدارة الأمان والبلاغات";b.onclick=livoOpenOwnerModeration;host.appendChild(b);const s=document.createElement("button");s.id="livoOwnerSupportBtn";s.className="btn btn-quiet";s.textContent="لوحة تذاكر الدعم";s.onclick=livoOpenOwnerSupport;}});
 }
+
+
+/* Desktop keyboard navigation: arrows move through feed, Space toggles, M mutes. */
+(function livoDesktopKeyboard(){
+ let lastKeyAt=0;
+ document.addEventListener("keydown",e=>{
+  if(window.matchMedia("(max-width: 767px)").matches)return;
+  const target=e.target;if(target&&(target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(target.tagName)))return;
+  if(!["ArrowDown","ArrowUp"," ","m","M"].includes(e.key))return;
+  if(e.key==="m"||e.key==="M"){e.preventDefault();$("globalMuteToggle")?.click();return;}
+  if(e.key===" "){const cards=[...document.querySelectorAll("#videoFeed .video-card")];const card=cards.find(x=>{const r=x.getBoundingClientRect();return r.top<innerHeight*.65&&r.bottom>innerHeight*.35;});const v=card?.querySelector("video");if(v){e.preventDefault();if(v.paused)v.play().catch(()=>{});else v.pause();}return;}
+  const cards=[...document.querySelectorAll("#videoFeed .video-card")];if(!cards.length)return;
+  e.preventDefault();const now=Date.now();if(now-lastKeyAt<100)return;lastKeyAt=now;
+  const current=cards.findIndex(x=>{const r=x.getBoundingClientRect();return r.top<innerHeight*.6&&r.bottom>innerHeight*.4;});
+  const next=Math.max(0,Math.min(cards.length-1,(current<0?0:current)+(e.key==="ArrowDown"?1:-1)));
+  cards[next].scrollIntoView({behavior:"smooth",block:"start"});
+ });
+})();
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("LIVO PWA registration",err)));
+}
