@@ -91,3 +91,35 @@ body,#mainApp{font-size:13px;line-height:1.35}
 .livo-follow-name{flex:1;font-size:11px;color:#e1edf3}.livo-follow-name small{display:block;font-size:10px;color:#7e9aaa}.livo-follow-row time{font-size:10px;color:#7e9aaa}.livo-sheet-empty{font-size:11px;text-align:center;padding:18px;color:#9cb3c0}.livo-sheet-close{width:100%;margin-top:10px}
 
 .livo-sheet-base{min-height:1px}
+
+/* LIVO profile drawer — compact RTL mobile layout */
+.profile-heading-actions{display:flex;align-items:center;gap:8px}
+.profile-menu-open{width:38px;height:36px;border:1px solid #0066ff88;border-radius:11px;background:#071522;color:#00d8ff;font-size:25px;line-height:1;display:grid;place-items:center}
+.profile-action-row{display:flex;gap:7px;margin:0 0 12px}
+.profile-action-row>*{flex:1;min-width:0}
+#profilePage>.profile-details,#profilePage>#livoFeatureButtons{display:none!important}
+.livo-profile-drawer-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,5,12,.72);opacity:0;visibility:hidden;transition:opacity 250ms ease,visibility 250ms ease}
+.livo-profile-drawer-overlay.is-open{opacity:1;visibility:visible}
+.livo-profile-drawer{position:fixed;z-index:1501;top:0;bottom:0;inset-inline-end:0;width:min(84vw,320px);max-width:320px;background:#050e19;border-inline-start:1px solid #1a5275;box-shadow:0 0 32px #0009;transform:translateX(105%);transition:transform 250ms ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.livo-profile-drawer.is-open{transform:translateX(0)}
+.livo-drawer-head{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #173b55;color:#eaf6ff;font-size:13px}
+.livo-drawer-close{width:32px;height:32px;border:1px solid #28516b;border-radius:9px;background:#071522;color:#dce8f2;font-size:23px;line-height:1}
+.livo-drawer-scroll{overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 20px}
+.livo-drawer-section{margin:8px 0 14px}
+.livo-drawer-section h3{margin:0 2px 6px;color:#00d8ff;font-size:11px;font-weight:600}
+.livo-drawer-items{display:grid;gap:4px}
+.livo-drawer-row{width:100%;min-height:44px;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px!important;border:1px solid #153d58;border-radius:9px;background:#071522;color:#dce8f2;text-align:start;font-size:12px!important;font-weight:500!important;line-height:1.2}
+.livo-drawer-row>span:nth-child(2){flex:1;min-width:0}
+.livo-drawer-row i{font-style:normal;color:#00d8ff;font-size:18px}
+.livo-drawer-icon{width:20px;flex:0 0 20px;text-align:center;color:#00d8ff;font-size:14px}
+.livo-drawer-account-details{padding:5px 9px;margin-bottom:5px;border:1px solid #173b55;border-radius:9px;background:#02050c}
+.livo-drawer-account-details .profile-details{display:grid!important;margin:0}
+.livo-drawer-account-details .profile-details>div{padding:6px 0;border-bottom:1px solid #102a3c}
+.livo-drawer-account-details .profile-details>div:last-child{border:0}
+.livo-drawer-account-details .profile-details b{overflow-wrap:anywhere}
+body.livo-drawer-lock{overflow:hidden!important;touch-action:none}
+#livoDrawerAdminSection[hidden]{display:none!important}
+#livoDrawerAdmin .livo-drawer-row{margin:0}
+#livoDrawerAdmin .livo-drawer-row:before{content:"◆";color:#00d8ff;margin-inline-end:8px}
+#livoDrawerAdmin .livo-drawer-row:after{content:"‹";color:#00d8ff;margin-inline-start:auto;font-size:18px}
+@media(prefers-reduced-motion:reduce){.livo-profile-drawer,.livo-profile-drawer-overlay{transition:none}}
