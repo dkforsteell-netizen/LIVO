@@ -125,3 +125,14 @@ body.livo-drawer-lock{overflow:hidden!important;touch-action:none}
 @media(prefers-reduced-motion:reduce){.livo-profile-drawer,.livo-profile-drawer-overlay{transition:none}}
 
 .livo-drawer-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#livoDrawerAdmin .livo-drawer-icon{color:#00d8ff}.livo-drawer-row i{margin-inline-start:auto;color:#aebbc8;font-size:17px;font-weight:300}.livo-drawer-account-details{border:0;border-radius:0;background:transparent;border-bottom:1px solid rgba(255,255,255,.08)}#homePage .video-feed{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}#homePage .video-feed>.feed-empty,#homePage .video-feed>.empty-state{width:100%;min-width:0;max-width:none;min-height:180px;margin:0 auto;display:grid;place-items:center;align-content:center;border:0;border-radius:0;background:transparent}#homePage .video-feed>.feed-empty:before,#homePage .video-feed>.empty-state:before{content:none!important;display:none!important}.topbar{gap:8px}.wordmark{flex:0 0 auto;gap:9px}.topbar-actions{gap:8px;min-width:0}.livo-video-watermark{position:absolute;z-index:4;right:12px;bottom:13px;display:flex;align-items:center;gap:6px;opacity:.65;pointer-events:none;text-shadow:0 1px 5px #000}.livo-watermark-mark{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(145deg,#dce6ed,#71899b);color:#06111c;font-size:15px;font-weight:900}.livo-watermark-copy{display:flex;flex-direction:column;gap:1px;line-height:1.05}.livo-watermark-copy b{font-size:10px;letter-spacing:1.5px;color:#f2f6ff}.livo-watermark-copy small{font-size:8px;color:#d0d9e1;direction:ltr}.video-info{bottom:65px!important}@media(max-width:420px){.topbar{padding-inline:10px;gap:8px}.topbar-actions{gap:8px}.topbar .wordmark{gap:9px}.livo-language-select,[data-livo-language]{max-width:76px;padding:5px 6px!important}}
+/* Modal and drawer safety: closed backdrops never intercept taps; modal content always sits above them. */
+#modalRoot.hidden{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#modalRoot:not(.hidden){display:grid!important;position:fixed;inset:0;z-index:10001;opacity:1;visibility:visible;pointer-events:auto}
+#modalRoot:not(.hidden) .modal-card{display:block;position:relative;z-index:10002;opacity:1;visibility:visible;pointer-events:auto;margin:auto;max-height:90dvh;overflow:auto}
+#modalRoot .livo-modal-content{display:block;width:100%;min-width:0}
+.livo-profile-drawer-overlay{display:none}
+.livo-profile-drawer-overlay.is-open{display:block}
+.livo-profile-drawer{display:none}
+.livo-profile-drawer.is-open{display:flex}
+.livo-profile-drawer-overlay:not(.is-open){opacity:0;visibility:hidden;pointer-events:none}
+.profile-grid>.profile-empty{grid-column:1/-1;width:100%;max-width:none;box-sizing:border-box;text-align:center;justify-self:stretch}
