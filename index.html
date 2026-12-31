@@ -41,9 +41,9 @@
       </header>
       <main id="content" class="content-area">
         <section id="homePage" class="page active">
-          <div class="page-heading"><div><span class="eyebrow">اكتشف لحظات جديدة</span><h1>لك الآن <span class="live-pulse"></span></h1></div><button id="refreshVideos" class="outline-btn">تحديث ↻</button></div>
+          <div class="page-heading"><div><span class="eyebrow">اكتشف لحظات جديدة</span><h1>لك الآن <span class="live-pulse"></span></h1></div><div class="feed-heading-actions"><button id="globalMuteToggle" class="outline-btn" type="button" aria-pressed="true">الصوت: مكتوم</button><button id="refreshVideos" class="outline-btn">تحديث ↻</button></div></div>
           <div class="feed-tabs"><button class="selected">لك</button><button id="followingFeed">أتابعه</button><span class="feed-label">فيديوهات قصيرة</span></div>
-          <form id="videoUploadForm" class="upload-panel"><label>رفع فيديو جديد<input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><input id="videoCaption" type="text" maxlength="500" placeholder="اكتب وصف الفيديو (اختياري)"><button id="videoUploadButton" class="btn btn-primary" type="submit">رفع الفيديو</button><small>MP4 / WebM / MOV · حتى 50MB</small></form><div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
+          <button id="openCreatorHome" class="creator-hero-btn" type="button"><span>＋</span><b>انشر أول فيديو الآن</b><small>افتح استوديو LIVO Creator Studio</small></button><div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
         </section>
         <section id="livePage" class="page">
           <div class="page-heading"><div><span class="eyebrow">كن جزءاً من اللحظة</span><h1>البث المباشر</h1></div><span class="live-tag">● LIVE</span></div>
@@ -67,7 +67,7 @@
         <section id="profilePage" class="page">
           <div class="page-heading"><div><span class="eyebrow">مساحتك الشخصية</span><h1>حسابي</h1></div><button id="profileLogout" class="danger-btn">خروج</button></div>
           <div class="profile-hero glass"><div id="profileAvatar" class="profile-avatar">L</div><div class="profile-copy"><h2 id="profileName">عضو LIVO</h2><p id="profileHandle">—</p><span class="online-pill">● متصل الآن</span></div></div>
-          <div class="profile-details"><div><span>البريد الإلكتروني</span><b id="profileEmail">—</b></div><div><span>الدولة</span><b id="profileCountry">—</b></div><div><span>نبذة</span><b id="profileBio">أهلاً بك في LIVO</b></div></div>
+          <div id="profileStats" class="profile-stats"></div><div class="profile-tabs"><button class="active" data-profile-tab="posts">منشوراتي</button><button data-profile-tab="likes">الإعجابات</button><button data-profile-tab="saved">المحفوظات</button></div><div id="profileGrid" class="profile-grid"><div class="empty-state">جارٍ تحميل محتواك…</div></div><div class="profile-details"><div><span>البريد الإلكتروني</span><b id="profileEmail">—</b></div><div><span>الدولة</span><b id="profileCountry">—</b></div><div><span>نبذة</span><b id="profileBio">أهلاً بك في LIVO</b></div></div>
           <div class="section-title"><h2>سجل المعاملات</h2></div><div id="profileTransactions" class="history-list"></div>
           <button id="profileLogoutBottom" class="btn btn-quiet full">تسجيل الخروج بأمان</button>
         </section>
@@ -75,7 +75,7 @@
       <nav class="bottom-nav" aria-label="التنقل الرئيسي">
         <button class="nav-item active" data-page="homePage"><span class="nav-icon">⌂</span><small>الرئيسية</small></button>
         <button class="nav-item" data-page="livePage"><span class="nav-icon live-nav">◉</span><small>بث مباشر</small></button>
-        <button class="nav-item nav-wallet" data-page="walletPage"><span class="nav-icon">◆</span><small>المحفظة</small></button>
+        <button class="nav-item nav-create" id="createStudioBtn" type="button" aria-label="إنشاء فيديو"><span class="nav-icon">＋</span><small>إنشاء</small></button><button class="nav-item nav-wallet" data-page="walletPage"><span class="nav-icon">◆</span><small>الماس</small></button>
         <button class="nav-item" data-page="messagesPage"><span class="nav-icon">✉</span><small>الرسائل</small></button>
         <button class="nav-item" data-page="profilePage"><span class="nav-icon">◎</span><small>حسابي</small></button>
       </nav>
