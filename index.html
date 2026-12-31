@@ -43,12 +43,12 @@
         <section id="homePage" class="page active">
           <div class="page-heading"><div><span class="eyebrow">اكتشف لحظات جديدة</span><h1>لك الآن <span class="live-pulse"></span></h1></div><button id="refreshVideos" class="outline-btn">تحديث ↻</button></div>
           <div class="feed-tabs"><button class="selected">لك</button><button id="followingFeed">أتابعه</button><span class="feed-label">فيديوهات قصيرة</span></div>
-          <div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
+          <form id="videoUploadForm" class="upload-panel"><label>رفع فيديو جديد<input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><input id="videoCaption" type="text" maxlength="500" placeholder="اكتب وصف الفيديو (اختياري)"><button id="videoUploadButton" class="btn btn-primary" type="submit">رفع الفيديو</button><small>MP4 / WebM / MOV · حتى 50MB</small></form><div id="videoFeed" class="video-feed"><div class="loading-card">جارٍ تحميل الفيديوهات…</div></div>
         </section>
         <section id="livePage" class="page">
           <div class="page-heading"><div><span class="eyebrow">كن جزءاً من اللحظة</span><h1>البث المباشر</h1></div><span class="live-tag">● LIVE</span></div>
           <div class="live-intro glass"><div class="live-orbit">◉</div><div><b>اللحظة تجمعنا</b><p>اكتشف الغرف النشطة وانضم إلى مجتمع LIVO.</p></div></div>
-          <div class="section-title"><h2>غرف نشطة</h2><button id="refreshLive" class="text-btn">تحديث</button></div>
+          <form id="startLiveForm" class="upload-panel live-create"><label>عنوان البث<input id="liveTitle" maxlength="100" placeholder="عنوان غرفتك المباشرة" required></label><button id="startLiveButton" class="btn btn-primary" type="submit">إنشاء غرفة بث</button><small>إنشاء الغرفة ودردشةها متاحان؛ الفيديو المباشر يحتاج تكامل WebRTC لاحقاً.</small></form><div class="section-title"><h2>غرف نشطة</h2><button id="refreshLive" class="text-btn">تحديث</button></div>
           <div id="liveRooms" class="room-grid"><div class="loading-card">جارٍ تحميل الغرف…</div></div>
           <div id="roomStage" class="room-stage hidden"></div>
         </section>
