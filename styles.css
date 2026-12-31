@@ -151,3 +151,8 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 .bottom-nav>.nav-item[data-page="profilePage"]::after{content:none!important;display:none!important}
 .bottom-nav>.nav-item[data-page="profilePage"] .nav-icon::before,
 .bottom-nav>.nav-item[data-page="profilePage"] .nav-icon::after{content:none!important;display:none!important}
+
+
+/* Auth must never cover the guest feed unless explicitly opened by a user action. */
+#authView.hidden,[hidden]#authView{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#authView:not(.hidden){display:flex;visibility:visible;opacity:1;pointer-events:auto}
