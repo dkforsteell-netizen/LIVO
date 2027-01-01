@@ -172,3 +172,29 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 .guest-auth-close{width:40px!important;height:40px!important;min-width:40px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:10px!important;background:rgba(255,255,255,.035)!important;color:#dce8f2!important;box-shadow:none!important;font-size:0!important;line-height:1!important}
 .guest-auth-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .guest-auth-close:active{color:#00d8ff!important;background:rgba(0,216,255,.1)!important}
+
+/* v12: one-hand RTL auth and compact mobile controls */
+@media(max-width:767px){
+ body.livo-guest-auth-open{overflow:hidden}
+ body.livo-guest-auth-open #authView{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;z-index:30000!important;background:#02050c!important;padding:calc(env(safe-area-inset-top) + 18px) 14px calc(18px + env(safe-area-inset-bottom))!important;justify-content:flex-start!important}
+ body.livo-guest-auth-open #mainApp .bottom-nav,body.livo-guest-auth-open .auth-footer{display:none!important}
+ body.livo-guest-auth-open .auth-brand{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px;padding-inline:50px 0;min-height:48px}
+ body.livo-guest-auth-open .auth-brand .guest-auth-close{display:grid!important;place-items:center;position:absolute!important;top:3px!important;right:0!important;left:auto!important;width:42px!important;height:42px!important;min-height:42px!important;border:1px solid #24516d!important;border-radius:11px!important;background:#071522!important;color:#dff7ff!important;font-size:0!important;box-shadow:none!important}
+ body.livo-guest-auth-open .guest-auth-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+ body.livo-guest-auth-open .auth-brand .secure-pill{margin-inline-start:auto;white-space:nowrap}
+ body.livo-guest-auth-open #authView .auth-card{width:100%;max-width:390px;margin:0 auto 18px;padding:20px 16px;max-height:none;overflow:visible}
+ .auth-screen{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ .topbar{gap:7px;padding-inline:10px}.topbar-actions{gap:6px;min-width:0}.topbar-actions>button{min-width:38px;min-height:40px}
+ .page-heading{gap:9px;align-items:flex-start}.feed-heading-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.feed-heading-actions .outline-btn{min-height:40px;padding-inline:9px}
+ .profile-heading-actions,.profile-action-row{display:flex;gap:7px;flex-wrap:wrap}.profile-heading-actions>*,.profile-action-row>*{min-height:40px}
+ .video-actions{gap:8px!important}.video-actions .video-action,.video-actions .creator-avatar{min-height:40px}
+}
+#modalRoot:not(.hidden){touch-action:pan-y}
+#modalRoot:not(.hidden) .livo-back-button{position:absolute;top:10px;right:12px;left:auto;width:42px;height:42px;min-height:42px;display:grid;place-items:center;border:1px solid #24516d;border-radius:11px;background:#071522;color:#eaf8ff;box-shadow:none}
+#modalRoot:not(.hidden) .livo-back-button svg{width:20px;height:20px;transform:scaleX(-1)}
+#modalRoot:not(.hidden) .livo-sticky-backbar{padding:12px 62px 12px 12px;min-height:58px}
+#modalRoot:not(.hidden) .modal-card{max-width:min(94vw,560px);width:100%;border-radius:20px}
+#authView{overscroll-behavior:contain}
+#profileDrawerOverlay.is-open{position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+#profileSideDrawer.is-open{z-index:10011}
+button,.auth-tab,.outline-btn,.nav-item,.livo-drawer-row{touch-action:manipulation}
