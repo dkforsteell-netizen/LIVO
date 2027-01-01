@@ -225,3 +225,9 @@ body.livo-guest-auth-open .guest-auth-close{display:grid;place-items:center;posi
   background: linear-gradient(135deg, #d8e6f3, #00d8ff);
   border-color: #00d8ff;
 }
+
+
+/* Business profile identity details */
+.livo-business-profile-details{display:grid;gap:4px;margin-top:8px;min-width:0;color:#c8d8e8;font-size:12px;line-height:1.6}
+.livo-business-profile-details p{margin:0;overflow-wrap:anywhere}
+.livo-business-profile-details strong{color:#00d8ff;font-weight:700}
