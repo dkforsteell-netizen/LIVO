@@ -198,3 +198,14 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 #profileDrawerOverlay.is-open{position:fixed;inset:0;z-index:10010;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
 #profileSideDrawer.is-open{z-index:10011}
 button,.auth-tab,.outline-btn,.nav-item,.livo-drawer-row{touch-action:manipulation}
+
+/* v13 fail-safe: profile drawer must never fall back into document flow. */
+.livo-profile-drawer{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:min(84vw,320px)!important;max-width:320px!important;height:auto!important;z-index:10000!important;background:#060d18!important;color:#f2f6ff!important;display:flex!important;flex-direction:column!important;transform:translateX(-100%)!important;visibility:hidden!important;pointer-events:none!important;}
+.livo-profile-drawer.is-open{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;}
+.livo-profile-drawer-overlay{position:fixed!important;inset:0!important;z-index:9999!important;background:rgba(2,5,12,.72)!important;visibility:hidden!important;pointer-events:none!important;}
+.livo-profile-drawer-overlay.is-open{visibility:visible!important;pointer-events:auto!important;}
+.livo-drawer-row{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:46px!important;height:auto!important;background:transparent!important;border:0!important;color:#f2f6ff!important;}
+.livo-drawer svg,.livo-profile-drawer svg{width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;display:block!important;}
+#profilePage #livoFeatureButtons{display:none!important;}
+#profilePage>.profile-details{display:none!important;}
+#livoDrawerAdminSection[hidden]{display:none!important;}
