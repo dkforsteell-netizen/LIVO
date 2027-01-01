@@ -1,4 +1,4 @@
-const CACHE = "livo-shell-v13";
+const CACHE = "livo-shell-v14";
 const CORE = new Set(["/index.html", "/styles.css", "/app.js", "/i18n.js", "/livo-features.js", "/livo-features.css"]);
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./i18n.js", "./livo-features.js", "./livo-features.css", "./manifest.webmanifest", "./icons/livo-192.svg", "./icons/livo-512.svg"];
 self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())); });
