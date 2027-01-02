@@ -78,12 +78,68 @@ async function openPromoteCenter(){
 
 function cashFmt(v){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));}
 async function openDiamondTopup(){
- const {data,error}=await supabase.rpc("livo_get_topup_options");if(error){toast(error.message);return;}
+ const {data,error}=await supabase.rpc("livo_get_topup_options");
+ if(error){toast(error.message);return;}
  const o=data||{},packages=o.packages||[],networks=o.sha7nawy_networks||[];
- modal('<h3>إيداع وشحن الماس</h3><p class="muted">الإيداع عبر PayPal أو Sha7nawy فقط. لا تُضاف الماسات عند إنشاء الطلب؛ تُضاف بعد تحقق الخادم من الدفع.</p><form id="diamondTopupForm" class="livo-settings-form"><label>باقة الماس<select id="topupPackage" required>'+packages.map(p=>'<option value="'+p.id+'">'+fmt(p.diamonds)+' ◆ — '+cashFmt(p.price_amount)+' '+esc(p.currency)+'</option>').join("")+'</select></label><label>وسيلة الإيداع<select id="topupMethod"><option value="paypal">PayPal</option><option value="sha7nawy">Sha7nawy · شحناوي</option></select></label><label id="topupNetworkWrap" class="hidden">شبكة المحفظة المصرية<select id="topupNetwork">'+networks.map(n=>'<option value="'+esc(n.value)+'">'+esc(n.label)+'</option>').join("")+'</select></label><button class="btn btn-primary full" '+(!packages.length?'disabled':'')+'>متابعة الدفع</button><p id="topupStatus" class="notice" role="status"></p></form><button id="topupClose" class="btn btn-quiet full">إغلاق</button>');
+ modal('<h3>إيداع وشحن الماس</h3><p class="muted">الإيداع عبر PayPal أو Sha7nawy. لا تُضاف الماسات عند إنشاء الطلب؛ تُضاف بعد تأكيد الدفع من الخادم.</p><form id="diamondTopupForm" class="livo-settings-form"><label>باقة الماس<select id="topupPackage" required>'+packages.map(p=>'<option value="'+p.id+'">'+fmt(p.diamonds)+' ◆ — '+cashFmt(p.price_amount)+' '+esc(p.currency)+'</option>').join("")+'</select></label><label>وسيلة الإيداع<select id="topupMethod"><option value="paypal">PayPal</option><option value="sha7nawy">Sha7nawy · شحناوي</option></select></label><label id="topupNetworkWrap" class="hidden">شبكة المحفظة المصرية<select id="topupNetwork">'+networks.map(n=>'<option value="'+esc(n.value)+'">'+esc(n.label)+'</option>').join("")+'</select></label><label id="topupPhoneWrap" class="hidden">رقم المحفظة المصرية<input id="topupWalletPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="11"></label><button class="btn btn-primary full" '+(!packages.length?'disabled':'')+'>متابعة الدفع</button><p id="topupStatus" class="notice" role="status"></p></form><button id="topupClose" class="btn btn-quiet full">إغلاق</button>');
  $("topupClose").onclick=closeModal;
- $("topupMethod").onchange=()=>{$("topupNetworkWrap").classList.toggle("hidden",$("topupMethod").value!=="sha7nawy");};
- $("diamondTopupForm").onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;btn.textContent="جارٍ إنشاء طلب الدفع…";try{const method=$("topupMethod").value;const {data:result,error:invokeError}=await supabase.functions.invoke("livo-diamond-payments",{body:{action:"create",package_id:Number($("topupPackage").value),method,wallet_network:method==="sha7nawy"?$("topupNetwork").value:null}});if(invokeError)throw invokeError;if(result?.approve_url){$("topupStatus").textContent="تم إنشاء طلب PayPal. سيتم تحويلك لإتمام الدفع.";location.href=result.approve_url;return;}if(result?.request_id){$("topupStatus").textContent="تم إنشاء طلب شحن شحناوي. رقم الطلب: "+result.request_id+". لا تُضاف الماسات إلا بعد إشعار دفع صحيح وموقّع.";btn.textContent="تم إنشاء الطلب";toast("بانتظار تأكيد الدفع من شحناوي.");}else throw new Error(result?.error||"تعذر إنشاء طلب الدفع.");}catch(err){$("topupStatus").textContent=err?.message||"تعذر إكمال الطلب.";toast("تعذر إنشاء طلب الشحن.");btn.disabled=false;btn.textContent="متابعة الدفع";}};
+ const syncMethod=()=>{
+   const isSha7nawy=$("topupMethod").value==="sha7nawy";
+   $("topupNetworkWrap").classList.toggle("hidden",!isSha7nawy);
+   $("topupPhoneWrap").classList.toggle("hidden",!isSha7nawy);
+   $("topupWalletPhone").required=isSha7nawy;
+ };
+ $("topupMethod").onchange=syncMethod;
+ syncMethod();
+ $("diamondTopupForm").onsubmit=async e=>{
+   e.preventDefault();
+   const btn=e.submitter;
+   const status=$("topupStatus");
+   const originalText="متابعة الدفع";
+   btn.disabled=true;
+   btn.textContent="جارٍ إنشاء طلب الدفع…";
+   status.textContent="";
+   try{
+     const method=$("topupMethod").value;
+     const selectedPackage=packages.find(p=>Number(p.id)===Number($("topupPackage").value));
+     if(!selectedPackage)throw new Error("باقة الشحن غير متاحة. حدّث الصفحة وحاول مجدداً.");
+     if(method==="paypal"){
+       const {data:result,error:invokeError}=await supabase.functions.invoke("livo-diamond-payments",{body:{action:"create",package_id:Number(selectedPackage.id),method:"paypal",wallet_network:null}});
+       if(invokeError)throw invokeError;
+       if(!result?.approve_url)throw new Error(result?.error||"تعذر إنشاء طلب PayPal.");
+       status.textContent="تم إنشاء طلب PayPal. سيتم تحويلك لإتمام الدفع.";
+       location.href=result.approve_url;
+       return;
+     }
+     const phone=String($("topupWalletPhone").value||"").replace(/\s+/g,"").trim();
+     if(!/^01[0125]\d{8}$/.test(phone))throw new Error("أدخل رقم محفظة مصرية صحيحاً من 11 رقماً.");
+     const networkMap={vodafone_cash:"vf_cash",orange_cash:"or_cash",etisalat_cash:"et_cash"};
+     const gatewayMethod=networkMap[$("topupNetwork").value];
+     if(!gatewayMethod)throw new Error("اختر شبكة محفظة مدعومة.");
+     const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+     if(sessionError)throw sessionError;
+     const accessToken=sessionData?.session?.access_token;
+     if(!accessToken)throw new Error("انتهت جلسة الدخول. سجّل الدخول ثم حاول مجدداً.");
+     const workerUrl="https://livo-sha7nawy-api.dkforsteell.workers.dev";
+     const response=await fetch(workerUrl+"/api/sha7nawy/create-payment",{
+       method:"POST",
+       headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json"},
+       body:JSON.stringify({diamonds:Number(selectedPackage.diamonds),method:gatewayMethod,wallet_phone:phone})
+     });
+     const result=await response.json().catch(()=>({}));
+     if(!response.ok||!result?.provider_reference)throw new Error(result?.error||"تعذر إنشاء طلب شحناوي. لم يتم تأكيد إنشاء عملية دفع.");
+     status.textContent="تم إنشاء طلب شحناوي. مرجع الدفع: "+result.provider_reference+". "+String(result.instructions||"انتظر رسالة المحفظة وأكمل التأكيد من هاتفك.")+" لا تُضاف الماسات إلا بعد تأكيد الدفع من الخادم.";
+     btn.textContent="تم إنشاء الطلب";
+     toast("بانتظار تأكيد الدفع من شحناوي.");
+     if(result.payment_url)location.href=result.payment_url;
+   }catch(err){
+     console.error("LIVO top-up error:",err);
+     status.textContent=err?.message||"تعذر إكمال طلب الشحن.";
+     toast("تعذر إنشاء طلب الشحن.");
+     btn.disabled=false;
+     btn.textContent=originalText;
+   }
+ };
 }
 async function openOwnerFinance(){
  if(!await isLivoOwner()){toast("غير مصرح.");return;}
